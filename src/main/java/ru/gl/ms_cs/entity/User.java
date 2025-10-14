@@ -19,6 +19,12 @@ public class User {
     @Column(name = "long_name", nullable = false, length = 255)
     private String longName;
 
+    @Column(name = "login", nullable = false, length = 50)
+    private String login;
+
+    @Column(name = "password", nullable = false, length = 255)
+    private String password;
+
     @Column(name = "email", nullable = false, length = 255)
     private String email;
 
@@ -68,6 +74,22 @@ public class User {
         this.active = active;
     }
 
+    public String getLogin() {
+        return login;
+    }
+
+    public void setLogin(String login) {
+        this.login = login;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) return false;
@@ -87,6 +109,7 @@ public class User {
                 ", role=" + role +
                 ", longName='" + longName + '\'' +
                 ", email='" + email + '\'' +
+                ", login='" + login + '\'' +
                 '}';
     }
 }
