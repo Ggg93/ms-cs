@@ -34,6 +34,15 @@ public class User {
     public User() {
     }
 
+    public User(Role role, String longName, String login, String password, String email, boolean active) {
+        this.role = role;
+        this.longName = longName;
+        this.login = login;
+        this.password = password;
+        this.email = email;
+        this.active = active;
+    }
+
     public Long getId() {
         return id;
     }
