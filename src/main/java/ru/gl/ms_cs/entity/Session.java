@@ -19,11 +19,11 @@ public class Session {
     @JoinColumn(name = "user_id")
     private User user;
 
-    @Column(name = "expired")
-    private boolean expired;
+    @Column(name = "expired_at")
+    private LocalDateTime expiredAt;
 
     @Column(name = "opened_at")
-    private LocalDateTime opened;
+    private LocalDateTime openedAt;
 
     public Session() {
     }
@@ -52,20 +52,20 @@ public class Session {
         this.user = user;
     }
 
-    public boolean isExpired() {
-        return expired;
+    public LocalDateTime getExpiredAt() {
+        return expiredAt;
     }
 
-    public void setExpired(boolean expired) {
-        this.expired = expired;
+    public void setExpiredAt(LocalDateTime expiredAt) {
+        this.expiredAt = expiredAt;
     }
 
-    public LocalDateTime getOpened() {
-        return opened;
+    public LocalDateTime getOpenedAt() {
+        return openedAt;
     }
 
-    public void setOpened(LocalDateTime opened) {
-        this.opened = opened;
+    public void setOpenedAt(LocalDateTime openedAt) {
+        this.openedAt = openedAt;
     }
 
     @Override
@@ -86,7 +86,7 @@ public class Session {
                 "id=" + id +
                 ", uuid='" + uuid + '\'' +
                 ", user=" + user +
-                ", expired=" + expired +
+                ", expiredAt=" + expiredAt +
                 '}';
     }
 }
