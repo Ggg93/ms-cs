@@ -4,6 +4,11 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 import org.springframework.web.filter.OncePerRequestFilter;
 import ru.gl.ms_cs.entity.Session;
@@ -16,6 +21,7 @@ import java.util.Optional;
 
 public class SessionFilter extends OncePerRequestFilter {
 
+    private static final Logger log = LoggerFactory.getLogger(SessionFilter.class);
     private final SessionRep sessionRep;
     private final List<PathPatternRequestMatcher> publicMatchers;
 
@@ -41,6 +47,7 @@ public class SessionFilter extends OncePerRequestFilter {
 
         String authHeader = request.getHeader("Authorization");
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+            log.info("UNAUTHORIZED REQUEST: authHeader is wrong or missing!");
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             return;
         }
@@ -48,9 +55,19 @@ public class SessionFilter extends OncePerRequestFilter {
         String sessionId = authHeader.substring(7);
         Optional<Session> sessionOpt = sessionRep.findByUuid(sessionId);
         if (sessionOpt.isEmpty() || sessionOpt.get().getExpiredAt().isBefore(LocalDateTime.now())) {
+            log.info("UNAUTHORIZED REQUEST: unknown session!");
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             return;
         }
+
+        // добавляем Authentication в контекст
+        Session session = sessionOpt.get();
+        UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(
+                session.getUser(),
+                null,
+                List.of(new SimpleGrantedAuthority("ROLE_" + session.getUser().getRole().getName()))
+        );
+        SecurityContextHolder.getContext().setAuthentication(auth);
 
         filterChain.doFilter(request, response);
     }

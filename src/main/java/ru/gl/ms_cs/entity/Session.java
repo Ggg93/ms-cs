@@ -15,7 +15,7 @@ public class Session {
     @Column(name = "uuid", nullable = false, length = 255)
     private String uuid;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "user_id")
     private User user;
 
@@ -85,7 +85,6 @@ public class Session {
         return "Session{" +
                 "id=" + id +
                 ", uuid='" + uuid + '\'' +
-                ", user=" + user +
                 ", expiredAt=" + expiredAt +
                 '}';
     }
