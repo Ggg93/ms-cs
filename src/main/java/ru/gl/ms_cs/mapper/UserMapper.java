@@ -4,10 +4,8 @@ import org.springframework.stereotype.Component;
 import ru.gl.ms_cs.dto.user.UserDto;
 import ru.gl.ms_cs.entity.Role;
 import ru.gl.ms_cs.entity.User;
-import ru.gl.ms_cs.enums.RoleType;
 import ru.gl.ms_cs.exception.RecordNotFoundException;
 import ru.gl.ms_cs.repository.RoleRep;
-import ru.gl.ms_cs.repository.UserRep;
 
 @Component
 public class UserMapper {

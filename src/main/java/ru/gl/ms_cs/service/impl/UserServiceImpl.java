@@ -19,6 +19,7 @@ import ru.gl.ms_cs.service.UserService;
 import ru.gl.ms_cs.util.PasswordUtil;
 import ru.gl.ms_cs.util.StringUtils;
 
+import java.util.Comparator;
 import java.util.List;
 
 @Service
@@ -43,8 +44,17 @@ public class UserServiceImpl implements UserService {
         securityService.ensureAdmin();
         return userRep.findAll()
                 .stream()
+                .sorted(Comparator.comparing(User::getId))
                 .map(u -> userMapper.toDto(u, false))
                 .toList();
+    }
+
+    @Override
+    public UserDto getUser(Long id) {
+        securityService.ensureAdmin();
+
+        User user = userRep.findById(id).orElseThrow(() -> new RecordNotFoundException("Пользователь не найден"));
+        return userMapper.toDto(user, false);
     }
 
     @Transactional

@@ -8,6 +8,8 @@ public interface UserService {
 
     List<UserDto> getUsers();
 
+    UserDto getUser(Long id);
+
     Long createUser(UserDto user);
 
     void updateUser(UserDto user);

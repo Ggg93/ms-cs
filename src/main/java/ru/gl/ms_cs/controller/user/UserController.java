@@ -29,15 +29,22 @@ public class UserController {
         return ResponseEntity.ok(users);
     }
 
+    @GetMapping("/getUser/{id}")
+    public ResponseEntity<?> getUser(@PathVariable Long id) {
+        log.info("getUser: id={}", id);
+        UserDto user = userService.getUser(id);
+        return ResponseEntity.ok(user);
+    }
+
     @PostMapping("/createUser")
-    public ResponseEntity<?> createUser(UserDto user) {
+    public ResponseEntity<?> createUser(@RequestBody UserDto user) {
         log.info("createUser: login={}, email={}", user.getLogin(), user.getEmail());
         Long id = userService.createUser(user);
         return ResponseEntity.ok(id);
     }
 
     @PutMapping("/updateUser")
-    public ResponseEntity<?> updateUser(UserDto user) {
+    public ResponseEntity<?> updateUser(@RequestBody UserDto user) {
         log.info("updateUser: login={}, email={}", user.getLogin(), user.getEmail());
         userService.updateUser(user);
         return ResponseEntity.noContent().build();
