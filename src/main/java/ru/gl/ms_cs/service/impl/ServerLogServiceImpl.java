@@ -4,9 +4,13 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import ru.gl.ms_cs.dto.server_log.ServerLogDto;
 import ru.gl.ms_cs.entity.ServerLog;
 import ru.gl.ms_cs.enums.ServerLogOperationType;
+import ru.gl.ms_cs.mapper.ServerLogMapper;
 import ru.gl.ms_cs.repository.ServerLogRep;
+import ru.gl.ms_cs.service.SecurityService;
 import ru.gl.ms_cs.service.ServerLogService;
 
 import java.lang.reflect.Field;
@@ -18,10 +22,24 @@ public class ServerLogServiceImpl implements ServerLogService {
 
     private static final Logger log = LoggerFactory.getLogger(ServerLogServiceImpl.class);
     private final ServerLogRep serverLogRep;
+    private final SecurityService securityService;
+    private final ServerLogMapper mapper;
 
-    @Autowired
-    public ServerLogServiceImpl(ServerLogRep serverLogRep) {
+    public ServerLogServiceImpl(ServerLogRep serverLogRep, SecurityService securityService, ServerLogMapper mapper) {
         this.serverLogRep = serverLogRep;
+        this.securityService = securityService;
+        this.mapper = mapper;
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public List<ServerLogDto> getLogs() {
+        securityService.ensureAdmin();
+
+        return serverLogRep.findAll().stream()
+                .sorted(Comparator.comparing(ServerLog::getId))
+                .map(log -> mapper.toDto(log))
+                .toList();
     }
 
     @Override
