@@ -34,6 +34,8 @@ public class UserMapper {
                 role,
                 user.getLongName(),
                 user.getLogin(),
-                user.getPassword(), user.getEmail(), user.isActive());
+                user.getPassword(),
+                user.getEmail(),
+                user.isActive());
     }
 }

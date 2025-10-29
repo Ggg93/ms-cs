@@ -55,6 +55,7 @@ public class UserServiceImpl implements UserService {
                 .toList();
     }
 
+    @Transactional
     @Override
     public UserDto getUser(Long id) {
         securityService.ensureAdmin();

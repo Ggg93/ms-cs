@@ -32,6 +32,21 @@ public class Customer {
     public Customer() {
     }
 
+    public Customer(Customer c) {
+        this.id = c.id;
+        this.name = c.name;
+        this.active = c.active;
+        this.created = c.created;
+        this.servers = c.servers;
+    }
+
+    public Customer(Long id, String name, boolean active, LocalDateTime created) {
+        this.id = id;
+        this.name = name;
+        this.active = active;
+        this.created = created;
+    }
+
     public Long getId() {
         return id;
     }

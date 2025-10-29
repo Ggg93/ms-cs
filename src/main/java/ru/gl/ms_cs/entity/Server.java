@@ -17,7 +17,7 @@ public class Server {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "customer_id", nullable = false)
     private Customer customer;
 
@@ -34,6 +34,24 @@ public class Server {
     private boolean active;
 
     public Server() {
+    }
+
+    public Server(Server s) {
+        this.id = s.id;
+        this.customer = s.customer;
+        this.ip = s.ip;
+        this.port = s.port;
+        this.name = s.name;
+        this.active = s.active;
+    }
+
+    public Server(Long id, Customer customer, String ip, String port, String name, boolean active) {
+        this.id = id;
+        this.customer = customer;
+        this.ip = ip;
+        this.port = port;
+        this.name = name;
+        this.active = active;
     }
 
     public Long getId() {
