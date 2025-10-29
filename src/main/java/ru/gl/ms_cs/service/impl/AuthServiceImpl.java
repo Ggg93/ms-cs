@@ -23,12 +23,17 @@ public class AuthServiceImpl implements AuthService {
     private final UserRep userRep;
     private final SessionRep sessionRep;
     private final ConfigService configService;
+    private final ServerLogServiceImpl serverLogService;
 
     @Autowired
-    public AuthServiceImpl(UserRep userRep, SessionRep sessionRep, ConfigService configService) {
+    public AuthServiceImpl(UserRep userRep,
+                           SessionRep sessionRep,
+                           ConfigService configService,
+                           ServerLogServiceImpl serverLogService) {
         this.userRep = userRep;
         this.sessionRep = sessionRep;
         this.configService = configService;
+        this.serverLogService = serverLogService;
     }
 
     @Override
@@ -52,6 +57,7 @@ public class AuthServiceImpl implements AuthService {
         session.setExpiredAt(currentTime.plusMinutes(sessionDurationInMinutes));
 
         sessionRep.save(session);
+        serverLogService.logCreation(session);
         return new LoginResponseDto(session.getUuid());
     }
 

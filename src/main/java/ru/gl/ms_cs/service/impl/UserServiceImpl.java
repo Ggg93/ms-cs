@@ -29,13 +29,19 @@ public class UserServiceImpl implements UserService {
     private final UserRep userRep;
     private final UserMapper userMapper;
     private final RoleRep roleRep;
+    private final ServerLogServiceImpl serverLogService;
 
     @Autowired
-    public UserServiceImpl(SecurityService securityService, UserRep userRep, UserMapper userMapper, RoleRep roleRep) {
+    public UserServiceImpl(SecurityService securityService,
+                           UserRep userRep,
+                           UserMapper userMapper,
+                           RoleRep roleRep,
+                           ServerLogServiceImpl serverLogService) {
         this.securityService = securityService;
         this.userRep = userRep;
         this.userMapper = userMapper;
         this.roleRep = roleRep;
+        this.serverLogService = serverLogService;
     }
 
     @Transactional(readOnly = true)
@@ -74,6 +80,7 @@ public class UserServiceImpl implements UserService {
         User user = userMapper.toEntity(userDto);
         user.setPassword(PasswordUtil.encode(userDto.getPassword()));
         user = userRep.save(user);
+        serverLogService.logCreation(user);
 
         return user.getId();
     }
@@ -92,19 +99,21 @@ public class UserServiceImpl implements UserService {
             throw new ConflictException("Пользователь с такой почтой уже существует");
         }
 
-        User userBeforeChanges = userRep.findById(userDto.getId()).orElseThrow(() -> new RecordNotFoundException("Пользователь не найден"));
+        User user = userRep.findById(userDto.getId()).orElseThrow(() -> new RecordNotFoundException("Пользователь не найден"));
+        User userBeforeChanges = new User(user);
         Role role = roleRep.findByName(userDto.getRoleName()).orElseThrow(() -> new RecordNotFoundException("Роль не найдена"));
 
-        userBeforeChanges.setActive(userDto.isActive());
-        userBeforeChanges.setEmail(userDto.getEmail());
-        userBeforeChanges.setLogin(userDto.getLogin());
-        userBeforeChanges.setLongName(userDto.getLongName());
-        userBeforeChanges.setRole(role);
+        user.setActive(userDto.isActive());
+        user.setEmail(userDto.getEmail());
+        user.setLogin(userDto.getLogin());
+        user.setLongName(userDto.getLongName());
+        user.setRole(role);
         if (!StringUtils.isNullOrEmpty(userDto.getPassword())) {
-            userBeforeChanges.setPassword(PasswordUtil.encode(userDto.getPassword()));
+            user.setPassword(PasswordUtil.encode(userDto.getPassword()));
         }
 
-        userRep.save(userBeforeChanges);
+        userRep.save(user);
+        serverLogService.logUpdate(userBeforeChanges, user);
     }
 
     @Transactional
@@ -118,6 +127,7 @@ public class UserServiceImpl implements UserService {
         }
 
         userRep.delete(user);
+        serverLogService.logDeletion(user);
     }
 
     private void validateUser(UserDto user) {

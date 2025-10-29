@@ -19,7 +19,7 @@ public class ServerLog {
     @Column(name = "table_id", nullable = false)
     private Long tableId;
 
-    @Column(name = "field_name", nullable = false)
+    @Column(name = "field_name")
     private String fieldName;
 
     @Column(name = "old_value")
