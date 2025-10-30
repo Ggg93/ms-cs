@@ -4,12 +4,15 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 import ru.gl.ms_cs.config.AdminProperties;
 import ru.gl.ms_cs.entity.Config;
+import ru.gl.ms_cs.entity.EventConfig;
 import ru.gl.ms_cs.entity.Role;
 import ru.gl.ms_cs.entity.User;
 import ru.gl.ms_cs.enums.ConfigType;
+import ru.gl.ms_cs.enums.EventType;
 import ru.gl.ms_cs.enums.RoleType;
 import ru.gl.ms_cs.exception.InvalidDatabaseStateException;
 import ru.gl.ms_cs.repository.ConfigRep;
+import ru.gl.ms_cs.repository.EventConfigRep;
 import ru.gl.ms_cs.repository.RoleRep;
 import ru.gl.ms_cs.repository.UserRep;
 
@@ -22,12 +25,14 @@ public class InitialDataLoader implements CommandLineRunner {
     private final UserRep userRep;
     private final RoleRep roleRep;
     private final ConfigRep configRep;
+    private final EventConfigRep eventConfigRep;
     private final AdminProperties adminProperties;
 
-    public InitialDataLoader(UserRep userRep, RoleRep roleRep, ConfigRep configRep, AdminProperties adminProperties) {
+    public InitialDataLoader(UserRep userRep, RoleRep roleRep, ConfigRep configRep, EventConfigRep eventConfigRep, AdminProperties adminProperties) {
         this.userRep = userRep;
         this.roleRep = roleRep;
         this.configRep = configRep;
+        this.eventConfigRep = eventConfigRep;
         this.adminProperties = adminProperties;
     }
 
@@ -82,5 +87,22 @@ public class InitialDataLoader implements CommandLineRunner {
             userRep.save(admin);
         }
 
+        // обновляем таблицу event_configs
+        for (EventType eventType : EventType.values()) {
+            List<EventConfig> missingEventConfigs = new ArrayList<>();
+            if (!eventConfigRep.existsByType(eventType)) {
+                EventConfig config = new EventConfig(
+                        null,
+                        eventType,
+                        false,
+                        false,
+                        false);
+                missingEventConfigs.add(config);
+            }
+
+            if (!missingEventConfigs.isEmpty()) {
+                eventConfigRep.saveAll(missingEventConfigs);
+            }
+        }
     }
 }
