@@ -29,6 +29,14 @@ public class EventConfig {
     public EventConfig() {
     }
 
+    public EventConfig(EventConfig e) {
+        this.id = e.id;
+        this.type = e.type;
+        this.email = e.email;
+        this.app = e.app;
+        this.bot = e.bot;
+    }
+
     public EventConfig(Long id, EventType type, boolean email, boolean app, boolean bot) {
         this.id = id;
         this.type = type;
