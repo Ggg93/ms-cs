@@ -27,6 +27,13 @@ public class Config {
     public Config() {
     }
 
+    public Config(Config c) {
+        this.id = c.id;
+        this.key = c.key;
+        this.value = c.value;
+        this.description = c.description;
+    }
+
     public Config(Long id, String key, String value, String description) {
         this.id = id;
         this.key = key;
