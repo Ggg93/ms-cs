@@ -14,7 +14,7 @@ public class Action {
     private Long id;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "type")
+    @Column(name = "type", nullable = false)
     private ActionType type;
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -33,10 +33,32 @@ public class Action {
     @Column(name = "created_at", nullable = false)
     private LocalDateTime created;
 
-    @Column(name = "last_run_at", nullable = false)
+    @Column(name = "last_run_at")
     private LocalDateTime lastRun;
 
     public Action() {
+    }
+
+    public Action(Action a) {
+        this.id = a.id;
+        this.type = a.type;
+        this.server = a.server;
+        this.frequency = a.frequency;
+        this.active = a.active;
+        this.additionalInfo = a.additionalInfo;
+        this.created = a.created;
+        this.lastRun = a.lastRun;
+    }
+
+    public Action(Long id, ActionType type, Server server, Integer frequency, boolean active, String additionalInfo, LocalDateTime created, LocalDateTime lastRun) {
+        this.id = id;
+        this.type = type;
+        this.server = server;
+        this.frequency = frequency;
+        this.active = active;
+        this.additionalInfo = additionalInfo;
+        this.created = created;
+        this.lastRun = lastRun;
     }
 
     public Long getId() {
