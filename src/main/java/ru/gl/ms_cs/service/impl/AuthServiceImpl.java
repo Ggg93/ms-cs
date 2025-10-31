@@ -58,7 +58,7 @@ public class AuthServiceImpl implements AuthService {
 
         sessionRep.save(session);
         serverLogService.logCreation(session);
-        return new LoginResponseDto(session.getUuid());
+        return new LoginResponseDto(session.getUuid(), user.getId());
     }
 
     @Override

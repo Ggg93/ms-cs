@@ -16,7 +16,7 @@ public class Task {
     private Long id;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "type")
+    @Column(name = "type", nullable = false)
     private TaskType type;
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -28,7 +28,7 @@ public class Task {
     private User user;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "status")
+    @Column(name = "status", nullable = false)
     private TaskStatus status;
 
     @Column(name = "additional_info")
@@ -43,10 +43,23 @@ public class Task {
     @Column(name = "created_at", nullable = false)
     private LocalDateTime created;
 
-    @Column(name = "done_at", nullable = false)
+    @Column(name = "done_at")
     private LocalDateTime done;
 
     public Task() {
+    }
+
+    public Task(Task t) {
+        this.id = t.id;
+        this.type = t.type;
+        this.server = t.server;
+        this.user = t.user;
+        this.status = t.status;
+        this.additionalInfo = t.additionalInfo;
+        this.periodFrom = t.periodFrom;
+        this.periodTo = t.periodTo;
+        this.created = t.created;
+        this.done = t.done;
     }
 
     public Long getId() {
