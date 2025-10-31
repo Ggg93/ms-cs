@@ -15,7 +15,7 @@ public class Operation {
     private Long id;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "type")
+    @Column(name = "type", nullable = false)
     private OperationType type;
 
     @Column(name = "fk", nullable = false)
@@ -33,6 +33,15 @@ public class Operation {
     private LocalDateTime done;
 
     public Operation() {
+    }
+
+    public Operation(Operation o) {
+        this.id = o.id;
+        this.type = o.type;
+        this.fk = o.fk;
+        this.server = o.server;
+        this.user = o.user;
+        this.done = o.done;
     }
 
     public Long getId() {

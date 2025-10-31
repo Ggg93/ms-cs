@@ -1,7 +1,17 @@
 package ru.gl.ms_cs.enums;
 
 public enum OperationType {
-    ACTION,
-    EVENT,
-    TASK
+    ACTION("Действие"),
+    EVENT("Событие"),
+    TASK("Задача");
+
+    private final String description;
+
+    OperationType(String description) {
+        this.description = description;
+    }
+
+    public String getDescription() {
+        return description;
+    }
 }
