@@ -1,6 +1,7 @@
 package ru.gl.ms_cs.entity;
 
 import jakarta.persistence.*;
+import ru.gl.ms_cs.enums.ReportFrequency;
 import ru.gl.ms_cs.enums.ReportPeriod;
 import ru.gl.ms_cs.enums.ReportType;
 
@@ -29,17 +30,60 @@ public class Report {
     @Column(name = "period", nullable = false)
     private ReportPeriod period;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "frequency", nullable = false)
+    private ReportFrequency frequency;
+
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "user_id")
+    @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
-    @Column(name = "is_active")
+    @Column(name = "is_active", nullable = false)
     private boolean active;
 
     @Column(name = "last_time_created")
     private LocalDateTime lastTimeCreated;
 
+    @Column(name = "next_time")
+    private LocalDateTime nextTime;
+
     public Report() {
+    }
+
+    public Report(Report r) {
+        this.id = r.id;
+        this.name = r.name;
+        this.server = r.server;
+        this.type = r.type;
+        this.period = r.period;
+        this.frequency = r.frequency;
+        this.user = r.user;
+        this.active = r.active;
+        this.lastTimeCreated = r.lastTimeCreated;
+        this.nextTime = r.nextTime;
+    }
+
+    public Report(
+            Long id,
+            String name,
+            Server server,
+            ReportType type,
+            ReportPeriod period,
+            ReportFrequency frequency,
+            User user,
+            boolean active,
+            LocalDateTime lastTimeCreated,
+            LocalDateTime nextTime) {
+        this.id = id;
+        this.name = name;
+        this.server = server;
+        this.type = type;
+        this.period = period;
+        this.frequency = frequency;
+        this.user = user;
+        this.active = active;
+        this.lastTimeCreated = lastTimeCreated;
+        this.nextTime = nextTime;
     }
 
     public Long getId() {
@@ -104,6 +148,22 @@ public class Report {
 
     public void setUser(User user) {
         this.user = user;
+    }
+
+    public ReportFrequency getFrequency() {
+        return frequency;
+    }
+
+    public void setFrequency(ReportFrequency frequency) {
+        this.frequency = frequency;
+    }
+
+    public LocalDateTime getNextTime() {
+        return nextTime;
+    }
+
+    public void setNextTime(LocalDateTime nextTime) {
+        this.nextTime = nextTime;
     }
 
     @Override
