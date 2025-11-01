@@ -6,12 +6,14 @@ public class ConfigDto {
     private String key;
     private String value;
     private String description;
+    private boolean hidden;
 
-    public ConfigDto(Long id, String key, String value, String description) {
+    public ConfigDto(Long id, String key, String value, String description, boolean hidden) {
         this.id = id;
         this.key = key;
         this.value = value;
         this.description = description;
+        this.hidden = hidden;
     }
 
     public Long getId() {
@@ -44,5 +46,13 @@ public class ConfigDto {
 
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    public boolean isHidden() {
+        return hidden;
+    }
+
+    public void setHidden(boolean hidden) {
+        this.hidden = hidden;
     }
 }

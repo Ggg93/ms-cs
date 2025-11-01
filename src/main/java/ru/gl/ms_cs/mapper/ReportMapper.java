@@ -39,7 +39,9 @@ public class ReportMapper {
                 r.getUser().getLogin(),
                 r.isActive(),
                 r.getLastTimeCreated() != null ? r.getLastTimeCreated().toLocalDate() : null,
-                r.getNextTime() != null ? r.getNextTime().toLocalDate() : null
+                r.getNextTime() != null ? r.getNextTime().toLocalDate() : null,
+                r.isSaveOnDisk(),
+                r.isSendViaEmail()
         );
     }
 
@@ -70,6 +72,8 @@ public class ReportMapper {
         report.setNextTime(reportDto.getNextTime() != null
                 ? reportDto.getNextTime().atStartOfDay()
                 : null);
+        report.setSaveOnDisk(reportDto.isSaveOnDisk());
+        report.setSendViaEmail(reportDto.isSendViaEmail());
         return report;
     }
 

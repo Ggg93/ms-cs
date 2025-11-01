@@ -47,6 +47,12 @@ public class Report {
     @Column(name = "next_time")
     private LocalDateTime nextTime;
 
+    @Column(name = "save_on_disk")
+    private boolean saveOnDisk;
+
+    @Column(name = "send_via_email")
+    private boolean sendViaEmail;
+
     public Report() {
     }
 
@@ -61,6 +67,8 @@ public class Report {
         this.active = r.active;
         this.lastTimeCreated = r.lastTimeCreated;
         this.nextTime = r.nextTime;
+        this.saveOnDisk = r.saveOnDisk;
+        this.sendViaEmail = r.sendViaEmail;
     }
 
     public Report(
@@ -73,7 +81,9 @@ public class Report {
             User user,
             boolean active,
             LocalDateTime lastTimeCreated,
-            LocalDateTime nextTime) {
+            LocalDateTime nextTime,
+            boolean saveOnDisk,
+            boolean sendViaEmail) {
         this.id = id;
         this.name = name;
         this.server = server;
@@ -84,6 +94,8 @@ public class Report {
         this.active = active;
         this.lastTimeCreated = lastTimeCreated;
         this.nextTime = nextTime;
+        this.saveOnDisk = saveOnDisk;
+        this.sendViaEmail = sendViaEmail;
     }
 
     public Long getId() {
@@ -164,6 +176,22 @@ public class Report {
 
     public void setNextTime(LocalDateTime nextTime) {
         this.nextTime = nextTime;
+    }
+
+    public boolean isSaveOnDisk() {
+        return saveOnDisk;
+    }
+
+    public void setSaveOnDisk(boolean saveOnDisk) {
+        this.saveOnDisk = saveOnDisk;
+    }
+
+    public boolean isSendViaEmail() {
+        return sendViaEmail;
+    }
+
+    public void setSendViaEmail(boolean sendViaEmail) {
+        this.sendViaEmail = sendViaEmail;
     }
 
     @Override

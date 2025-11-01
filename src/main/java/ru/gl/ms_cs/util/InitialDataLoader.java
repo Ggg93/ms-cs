@@ -46,7 +46,8 @@ public class InitialDataLoader implements CommandLineRunner {
                         null,
                         configType.getKey(),
                         configType.getDefaultValue(),
-                        configType.getDescription());
+                        configType.getDescription(),
+                        configType.isHidden());
                 missingConfigs.add(config);
             }
 

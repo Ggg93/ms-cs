@@ -1,7 +1,6 @@
 package ru.gl.ms_cs.dto.report;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 
 public class ReportDto {
 
@@ -17,20 +16,23 @@ public class ReportDto {
     private boolean active;
     private LocalDate lastTimeCreated;
     private LocalDate nextTime;
+    private boolean saveOnDisk;
+    private boolean sendViaEmail;
 
-    public ReportDto(
-            Long id,
-            String name,
-            ReportTypeDto reportType,
-            ReportPeriodDto reportPeriod,
-            ReportFrequencyDto reportFrequency,
-            Long serverId,
-            String serverName,
-            Long userId,
-            String userLogin,
-            boolean active,
-            LocalDate lastTimeCreated,
-            LocalDate nextTime) {
+    public ReportDto(Long id,
+                     String name,
+                     ReportTypeDto reportType,
+                     ReportPeriodDto reportPeriod,
+                     ReportFrequencyDto reportFrequency,
+                     Long serverId,
+                     String serverName,
+                     Long userId,
+                     String userLogin,
+                     boolean active,
+                     LocalDate lastTimeCreated,
+                     LocalDate nextTime,
+                     boolean saveOnDisk,
+                     boolean sendViaEmail) {
         this.id = id;
         this.name = name;
         this.reportType = reportType;
@@ -43,6 +45,8 @@ public class ReportDto {
         this.active = active;
         this.lastTimeCreated = lastTimeCreated;
         this.nextTime = nextTime;
+        this.saveOnDisk = saveOnDisk;
+        this.sendViaEmail = sendViaEmail;
     }
 
     public Long getId() {
@@ -139,5 +143,21 @@ public class ReportDto {
 
     public void setNextTime(LocalDate nextTime) {
         this.nextTime = nextTime;
+    }
+
+    public boolean isSaveOnDisk() {
+        return saveOnDisk;
+    }
+
+    public void setSaveOnDisk(boolean saveOnDisk) {
+        this.saveOnDisk = saveOnDisk;
+    }
+
+    public boolean isSendViaEmail() {
+        return sendViaEmail;
+    }
+
+    public void setSendViaEmail(boolean sendViaEmail) {
+        this.sendViaEmail = sendViaEmail;
     }
 }

@@ -24,6 +24,9 @@ public class Config {
     @Column(name = "description", length = 255)
     private String description;
 
+    @Column(name = "hidden")
+    private boolean hidden;
+
     public Config() {
     }
 
@@ -32,13 +35,15 @@ public class Config {
         this.key = c.key;
         this.value = c.value;
         this.description = c.description;
+        this.hidden = c.hidden;
     }
 
-    public Config(Long id, String key, String value, String description) {
+    public Config(Long id, String key, String value, String description, boolean hidden) {
         this.id = id;
         this.key = key;
         this.value = value;
         this.description = description;
+        this.hidden = hidden;
     }
 
     public Long getId() {
@@ -71,6 +76,14 @@ public class Config {
 
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    public boolean isHidden() {
+        return hidden;
+    }
+
+    public void setHidden(boolean hidden) {
+        this.hidden = hidden;
     }
 
     @Override

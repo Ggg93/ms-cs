@@ -12,7 +12,8 @@ public class ConfigMapper {
                 config.getId(),
                 config.getKey(),
                 config.getValue(),
-                config.getDescription());
+                config.getDescription(),
+                config.isHidden());
     }
 
 }
