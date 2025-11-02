@@ -10,5 +10,5 @@ public interface ReportUserService {
 
     Long create(ReportUserDto dto);
 
-    void delete(Long id);
+    void delete(ReportUserDto dto);
 }

@@ -2,14 +2,14 @@ package ru.gl.ms_cs.enums;
 
 public enum ReportType {
     // сервисные
-    LOST_CONNECTION(1, "Потеря соединения"),
+    EVENTS_REPORT(1, "Отчет по событиям"),
 
     // бизнес-отчеты
     NEW_USERS(10, "Регистрации новых пользователей"),
     TRX_SALES(11, "ТРНЗ_продажи");
 
-    private int code;
-    private String description;
+    private final int code;
+    private final String description;
 
     ReportType(int code, String description) {
         this.code = code;

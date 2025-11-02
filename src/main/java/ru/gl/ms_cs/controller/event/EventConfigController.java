@@ -5,7 +5,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import ru.gl.ms_cs.dto.event.EventConfigDto;
-import ru.gl.ms_cs.dto.role.RoleDto;
 import ru.gl.ms_cs.service.EventConfigService;
 
 import java.util.List;

@@ -2,7 +2,7 @@ package ru.gl.ms_cs.enums;
 
 public enum OperationType {
     ACTION("Действие"),
-    EVENT("Событие"),
+//    EVENT("Событие"),
     TASK("Задача"),
     REPORT("Отчет");
 

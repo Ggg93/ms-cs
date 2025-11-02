@@ -34,10 +34,10 @@ public class ReportUserController {
         return ResponseEntity.noContent().build();
     }
 
-    @DeleteMapping("/delete/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
-        log.info("delete: id={}", id);
-        service.delete(id);
+    @DeleteMapping("/delete")
+    public ResponseEntity<Void> delete(@RequestBody ReportUserDto dto) {
+        log.info("delete: reportId={}, userId={}", dto.getReportId(), dto.getUserId());
+        service.delete(dto);
         return ResponseEntity.noContent().build();
     }
 }

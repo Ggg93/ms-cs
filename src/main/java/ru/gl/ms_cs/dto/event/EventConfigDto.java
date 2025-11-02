@@ -5,12 +5,12 @@ import ru.gl.ms_cs.enums.EventType;
 public class EventConfigDto {
 
     private Long id;
-    private EventType type;
+    private EventTypeDto type;
     private boolean email;
     private boolean app;
     private boolean bot;
 
-    public EventConfigDto(Long id, EventType type, boolean email, boolean app, boolean bot) {
+    public EventConfigDto(Long id, EventTypeDto type, boolean email, boolean app, boolean bot) {
         this.id = id;
         this.type = type;
         this.email = email;
@@ -26,11 +26,11 @@ public class EventConfigDto {
         this.id = id;
     }
 
-    public EventType getType() {
+    public EventTypeDto getType() {
         return type;
     }
 
-    public void setType(EventType type) {
+    public void setType(EventTypeDto type) {
         this.type = type;
     }
 

@@ -24,10 +24,58 @@ public class Event {
     @Column(name = "created_at", nullable = false)
     private LocalDateTime created;
 
-    @Column(name = "is_sent")
+    @Column(name = "is_sent", nullable = false)
     private boolean sent;
 
     public Event() {
+    }
+
+    public Event(Long id, EventType type, Server server, LocalDateTime created, boolean sent) {
+        this.id = id;
+        this.type = type;
+        this.server = server;
+        this.created = created;
+        this.sent = sent;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public EventType getType() {
+        return type;
+    }
+
+    public void setType(EventType type) {
+        this.type = type;
+    }
+
+    public Server getServer() {
+        return server;
+    }
+
+    public void setServer(Server server) {
+        this.server = server;
+    }
+
+    public LocalDateTime getCreated() {
+        return created;
+    }
+
+    public void setCreated(LocalDateTime created) {
+        this.created = created;
+    }
+
+    public boolean isSent() {
+        return sent;
+    }
+
+    public void setSent(boolean sent) {
+        this.sent = sent;
     }
 
     @Override

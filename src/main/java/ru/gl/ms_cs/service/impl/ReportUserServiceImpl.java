@@ -60,8 +60,12 @@ public class ReportUserServiceImpl implements ReportUserService {
 
     @Transactional
     @Override
-    public void delete(Long id) {
-        ReportUser ru = rep.findById(id).orElseThrow(() -> new RecordNotFoundException("Запись не найдена"));
+    public void delete(ReportUserDto dto) {
+        Long reportId = dto.getReportId();
+        Long userId = dto.getUserId();
+        ReportUser ru = rep
+                .findByReport_IdAndUser_Id(reportId, userId)
+                .orElseThrow(() -> new RecordNotFoundException("Запись не найдена"));
         rep.delete(ru);
         logService.logDeletion(ru);
     }
