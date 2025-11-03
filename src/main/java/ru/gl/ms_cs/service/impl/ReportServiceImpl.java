@@ -112,6 +112,7 @@ public class ReportServiceImpl implements ReportService {
     void validateReportDto(ReportDto report) {
         if (report == null) throw new BadRequestException("Отчет отсутствует");
         if (StringUtils.isNullOrEmpty(report.getName())) throw new BadRequestException("Отчету не присвоено имя");
+        if (report.getName().contains("..") || report.getName().contains("/")) throw new BadRequestException("Недопустимое имя отчета");
         if (report.getReportType() == null) throw new BadRequestException("У отчета нет типа");
         if (report.getReportPeriod() == null) throw new BadRequestException("У отчета нет периода");
         if (report.getReportFrequency() == null) throw new BadRequestException("У отчета нет частоты");
