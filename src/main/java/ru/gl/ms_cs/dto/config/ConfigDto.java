@@ -1,5 +1,7 @@
 package ru.gl.ms_cs.dto.config;
 
+import ru.gl.ms_cs.enums.ConfigValueType;
+
 public class ConfigDto {
 
     private Long id;
@@ -7,13 +9,15 @@ public class ConfigDto {
     private String value;
     private String description;
     private boolean hidden;
+    private ConfigValueType valueType;
 
-    public ConfigDto(Long id, String key, String value, String description, boolean hidden) {
+    public ConfigDto(Long id, String key, String value, String description, boolean hidden, ConfigValueType valueType) {
         this.id = id;
         this.key = key;
         this.value = value;
         this.description = description;
         this.hidden = hidden;
+        this.valueType = valueType;
     }
 
     public Long getId() {
@@ -54,5 +58,13 @@ public class ConfigDto {
 
     public void setHidden(boolean hidden) {
         this.hidden = hidden;
+    }
+
+    public ConfigValueType getValueType() {
+        return valueType;
+    }
+
+    public void setValueType(ConfigValueType valueType) {
+        this.valueType = valueType;
     }
 }

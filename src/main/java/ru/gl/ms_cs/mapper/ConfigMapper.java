@@ -3,6 +3,7 @@ package ru.gl.ms_cs.mapper;
 import org.springframework.stereotype.Component;
 import ru.gl.ms_cs.dto.config.ConfigDto;
 import ru.gl.ms_cs.entity.Config;
+import ru.gl.ms_cs.enums.ConfigType;
 
 @Component
 public class ConfigMapper {
@@ -13,7 +14,8 @@ public class ConfigMapper {
                 config.getKey(),
                 config.getValue(),
                 config.getDescription(),
-                config.isHidden());
+                config.isHidden(),
+                ConfigType.getValueByKey(config.getKey()).getValueType());
     }
 
 }
