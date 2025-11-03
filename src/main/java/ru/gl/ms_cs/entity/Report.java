@@ -18,7 +18,7 @@ public class Report {
     @Column(name = "name", nullable = false, length = 255)
     private String name;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "server_id", nullable = false)
     private Server server;
 
@@ -34,7 +34,7 @@ public class Report {
     @Column(name = "frequency", nullable = false)
     private ReportFrequency frequency;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
@@ -214,7 +214,6 @@ public class Report {
                 ", server=" + server +
                 ", type=" + type +
                 ", period=" + period +
-                ", user=" + user +
                 '}';
     }
 }

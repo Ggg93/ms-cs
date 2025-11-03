@@ -8,7 +8,8 @@ public enum ConfigType {
     MAIL_SMTP_PORT("mail.smtp.port", "", "Порт SMTP", false),
     MAIL_SMTP_LOGIN("mail.smtp.login", "", "Логин SMTP", false),
     MAIL_SMTP_PASS("mail.smtp.pass", "", "Пароль SMTP", true),
-    MAIL_SMTP_SSL("mail.smtp.ssl", "", "Использовать SSL/TLS при подключении к SMTP", false);
+    MAIL_SMTP_SSL("mail.smtp.ssl", "", "Использовать SSL/TLS при подключении к SMTP", false),
+    MAIL_SENDER_ADDRESS("mail.sender.address", "", "Адрес отправителя", false);
 
     private final String key;
     private final String defaultValue;
