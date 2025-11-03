@@ -5,6 +5,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import ru.gl.ms_cs.dto.ReportFileDto;
 import ru.gl.ms_cs.entity.Report;
+import ru.gl.ms_cs.enums.ReportFrequency;
 import ru.gl.ms_cs.enums.ReportType;
 import ru.gl.ms_cs.repository.ReportRep;
 import ru.gl.ms_cs.service.ServerLogService;
@@ -63,6 +64,10 @@ public class ReportBuilderService {
                 Report reportBeforeChanges = new Report(report);
                 report.setLastTimeCreated(LocalDateTime.now());
                 report.setNextTime(calcNextTime(report));
+
+                if (report.getFrequency() == ReportFrequency.SINGLE) {
+                    report.setActive(false);
+                }
 
                 reportRep.save(report);
                 logService.logUpdate(reportBeforeChanges, report);
