@@ -69,6 +69,7 @@ public class ReportEmailSender implements ReportSender {
                 helper.setText(body, true);
 
                 helper.setTo(user.getEmail());
+                helper.setFrom("noreply@ggg93.ru");
 
                 ByteArrayResource resource = new ByteArrayResource(reportFile.getFile());
                 helper.addAttachment(reportFile.getFileName(), resource);
