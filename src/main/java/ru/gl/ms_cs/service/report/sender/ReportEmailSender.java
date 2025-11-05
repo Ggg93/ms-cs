@@ -4,19 +4,15 @@ import jakarta.mail.internet.MimeMessage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.io.ByteArrayResource;
-import org.springframework.mail.MailSender;
 import org.springframework.mail.javamail.JavaMailSender;
-import org.springframework.mail.javamail.JavaMailSenderImpl;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Component;
+import ru.gl.ms_cs.config.MailSender;
 import ru.gl.ms_cs.dto.ReportFileDto;
 import ru.gl.ms_cs.entity.Report;
 import ru.gl.ms_cs.entity.ReportUser;
 import ru.gl.ms_cs.entity.User;
-import ru.gl.ms_cs.enums.ConfigType;
 import ru.gl.ms_cs.repository.ReportUserRep;
-import ru.gl.ms_cs.repository.UserRep;
-import ru.gl.ms_cs.service.ConfigService;
 import ru.gl.ms_cs.util.StringUtils;
 
 import java.io.IOException;
@@ -55,8 +51,6 @@ public class ReportEmailSender implements ReportSender {
             return;
         }
 
-
-
         for (User user : users) {
             try {
                 MimeMessage message = mailSender.createMimeMessage();
@@ -69,7 +63,7 @@ public class ReportEmailSender implements ReportSender {
                 helper.setText(body, true);
 
                 helper.setTo(user.getEmail());
-                helper.setFrom("noreply@ggg93.ru");
+                helper.setFrom(MailSender.from);
 
                 ByteArrayResource resource = new ByteArrayResource(reportFile.getFile());
                 helper.addAttachment(reportFile.getFileName(), resource);
