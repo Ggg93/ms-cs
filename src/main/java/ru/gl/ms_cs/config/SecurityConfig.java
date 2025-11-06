@@ -16,7 +16,9 @@ public class SecurityConfig {
 
     private static final String[] PUBLIC_ENDPOINTS = {
             "/api/auth/login",
-            "/api/auth/checkSession"
+            "/api/auth/checkSession",
+            "/api/agent/checkConnection",
+            "/api/agent/auth"
     };
 
     private final SessionRep sessionRep;

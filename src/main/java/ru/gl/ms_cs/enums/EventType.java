@@ -1,5 +1,7 @@
 package ru.gl.ms_cs.enums;
 
+import ru.gl.ms_cs.dto.event.EventTypeDto;
+
 public enum EventType {
     // общего характера
     NO_CONNECTION("Отсутствие соединения"),
@@ -25,6 +27,10 @@ public enum EventType {
 
     EventType(String description) {
         this.description = description;
+    }
+
+    public static EventType getTypeByDto(EventTypeDto type) {
+        return EventType.valueOf(type.getName());
     }
 
     public String getDescription() {

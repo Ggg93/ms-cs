@@ -19,6 +19,10 @@ public class Session {
     @JoinColumn(name = "user_id")
     private User user;
 
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "server_id")
+    private Server server;
+
     @Column(name = "expired_at")
     private LocalDateTime expiredAt;
 
@@ -66,6 +70,14 @@ public class Session {
 
     public void setOpenedAt(LocalDateTime openedAt) {
         this.openedAt = openedAt;
+    }
+
+    public Server getServer() {
+        return server;
+    }
+
+    public void setServer(Server server) {
+        this.server = server;
     }
 
     @Override

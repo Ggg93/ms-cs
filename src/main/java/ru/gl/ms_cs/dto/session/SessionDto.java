@@ -10,14 +10,26 @@ public class SessionDto {
     private LocalDateTime openedAt;
     private Long userId;
     private String userLogin;
+    private Long serverId;
+    private String serverName;
 
-    public SessionDto(Long id, String uuid, LocalDateTime expiredAt, LocalDateTime openedAt, Long userId, String userLogin) {
+    public SessionDto(
+            Long id,
+            String uuid,
+            LocalDateTime expiredAt,
+            LocalDateTime openedAt,
+            Long userId,
+            String userLogin,
+            Long serverId,
+            String serverName) {
         this.id = id;
         this.uuid = uuid;
         this.expiredAt = expiredAt;
         this.openedAt = openedAt;
         this.userId = userId;
         this.userLogin = userLogin;
+        this.serverId = serverId;
+        this.serverName = serverName;
     }
 
     public Long getId() {
@@ -66,5 +78,21 @@ public class SessionDto {
 
     public void setUserLogin(String userLogin) {
         this.userLogin = userLogin;
+    }
+
+    public Long getServerId() {
+        return serverId;
+    }
+
+    public void setServerId(Long serverId) {
+        this.serverId = serverId;
+    }
+
+    public String getServerName() {
+        return serverName;
+    }
+
+    public void setServerName(String serverName) {
+        this.serverName = serverName;
     }
 }

@@ -1,5 +1,8 @@
 package ru.gl.ms_cs.service.impl;
 
+import jakarta.servlet.http.HttpServletRequest;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -8,6 +11,7 @@ import ru.gl.ms_cs.entity.Customer;
 import ru.gl.ms_cs.entity.Server;
 import ru.gl.ms_cs.exception.BadRequestException;
 import ru.gl.ms_cs.exception.ConflictException;
+import ru.gl.ms_cs.exception.ForbiddenException;
 import ru.gl.ms_cs.exception.RecordNotFoundException;
 import ru.gl.ms_cs.mapper.ServerMapper;
 import ru.gl.ms_cs.repository.CustomerRep;
@@ -18,10 +22,12 @@ import ru.gl.ms_cs.util.StringUtils;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class ServerServiceImpl implements ServerService {
 
+    private static final Logger log = LoggerFactory.getLogger(ServerServiceImpl.class);
     private final SecurityService securityService;
     private final ServerRep serverRep;
     private final CustomerRep customerRep;
@@ -129,5 +135,19 @@ public class ServerServiceImpl implements ServerService {
                 StringUtils.isNullOrEmpty(server.getPort())) {
             throw new BadRequestException("Необходимо указать имя, IP и порт сервера");
         }
+    }
+
+    @Override
+    public Server getServerByRequest(HttpServletRequest request) {
+        String ip = request.getRemoteAddr();
+        String port = String.valueOf(request.getRemotePort());
+
+        Optional<Server> server = serverRep.findByIpAndPort(ip, port);
+        if (server.isEmpty()) {
+            log.info("Запрос с неизвестного адреса: {}:{}", ip, port);
+            throw new ForbiddenException("Авторизация отклонена");
+        }
+
+        return server.get();
     }
 }
