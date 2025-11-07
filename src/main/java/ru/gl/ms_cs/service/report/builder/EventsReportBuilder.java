@@ -7,7 +7,7 @@ import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
-import ru.gl.ms_cs.dto.ReportFileDto;
+import ru.gl.ms_cs.dto.report.ReportFileDto;
 import ru.gl.ms_cs.entity.Event;
 import ru.gl.ms_cs.entity.Report;
 import ru.gl.ms_cs.enums.ReportType;

@@ -1,4 +1,4 @@
-package ru.gl.ms_cs.dto;
+package ru.gl.ms_cs.dto.report;
 
 public class ReportFileDto {
 

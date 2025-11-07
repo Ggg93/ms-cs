@@ -8,7 +8,7 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Component;
 import ru.gl.ms_cs.config.MailSender;
-import ru.gl.ms_cs.dto.ReportFileDto;
+import ru.gl.ms_cs.dto.report.ReportFileDto;
 import ru.gl.ms_cs.entity.Report;
 import ru.gl.ms_cs.entity.ReportUser;
 import ru.gl.ms_cs.entity.User;
