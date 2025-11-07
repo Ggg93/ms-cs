@@ -71,7 +71,7 @@ public class AgentServiceImpl implements AgentService {
         serverLogService.logCreation(session);
         log.info("Сервер {} открыл сессию {}", server.getName(), session.getUuid());
 
-        return new LoginResponseDto(session.getUuid(), null);
+        return new LoginResponseDto(session.getUuid(), null, server.getId());
     }
 
     @Override
