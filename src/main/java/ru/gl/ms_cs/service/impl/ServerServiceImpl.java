@@ -142,7 +142,7 @@ public class ServerServiceImpl implements ServerService {
         String ip = request.getRemoteAddr();
         String port = String.valueOf(request.getRemotePort());
 
-        Optional<Server> server = serverRep.findByIpAndPort(ip, port);
+        Optional<Server> server = serverRep.findByIp(ip);
         if (server.isEmpty()) {
             log.info("Запрос с неизвестного адреса: {}:{}", ip, port);
             throw new ForbiddenException("Авторизация отклонена");

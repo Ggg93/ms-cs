@@ -9,7 +9,7 @@ public interface ServerRep extends JpaRepository<Server, Long> {
 
     boolean existsByIpAndPort(String ip, String port);
 
-    Optional<Server> findByIpAndPort(String ip, String port);
+    Optional<Server> findByIp(String ip);
 
     boolean existsByIpAndPortAndIdNot(String ip, String port, Long id);
 }
