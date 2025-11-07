@@ -135,6 +135,10 @@ public class ServerServiceImpl implements ServerService {
                 StringUtils.isNullOrEmpty(server.getPort())) {
             throw new BadRequestException("Необходимо указать имя, IP и порт сервера");
         }
+
+        if (serverRep.existsByIp(server.getIp())) {
+            throw new ConflictException("Сервер с таким IP-адресом уже существует");
+        }
     }
 
     @Override
