@@ -13,6 +13,7 @@ import org.springframework.security.web.servlet.util.matcher.PathPatternRequestM
 import org.springframework.web.filter.OncePerRequestFilter;
 import ru.gl.ms_cs.entity.Session;
 import ru.gl.ms_cs.repository.SessionRep;
+
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.Arrays;
@@ -62,11 +63,18 @@ public class SessionFilter extends OncePerRequestFilter {
 
         // добавляем Authentication в контекст
         Session session = sessionOpt.get();
-        UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(
-                session.getUser(),
-                null,
-                List.of(new SimpleGrantedAuthority("ROLE_" + session.getUser().getRole().getName()))
-        );
+        UsernamePasswordAuthenticationToken auth;
+        if (session.getUser() != null) {
+            auth = new UsernamePasswordAuthenticationToken(
+                    session.getUser(),
+                    null,
+                    List.of(new SimpleGrantedAuthority("ROLE_" + session.getUser().getRole().getName())));
+        } else {
+            auth = new UsernamePasswordAuthenticationToken(
+                    session.getServer(),
+                    null,
+                    List.of(new SimpleGrantedAuthority("ROLE_AGENT")));
+        }
         SecurityContextHolder.getContext().setAuthentication(auth);
 
         filterChain.doFilter(request, response);

@@ -1,10 +1,10 @@
 package ru.gl.ms_cs.dto.agent;
 
-public class AgentEventResponseDto {
+public class AgentStatusResponseDto {
     private String status;
     private String error;
 
-    public AgentEventResponseDto(String status, String error) {
+    public AgentStatusResponseDto(String status, String error) {
         this.status = status;
         this.error = error;
     }

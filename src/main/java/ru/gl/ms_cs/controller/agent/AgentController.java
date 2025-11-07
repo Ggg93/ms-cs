@@ -5,7 +5,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import ru.gl.ms_cs.dto.agent.AgentEventResponseDto;
+import ru.gl.ms_cs.dto.agent.AgentGetConfigurationResponseDto;
+import ru.gl.ms_cs.dto.agent.AgentStatusResponseDto;
+import ru.gl.ms_cs.dto.agent.GetConfigurationRequestDto;
 import ru.gl.ms_cs.dto.auth.LoginResponseDto;
 import ru.gl.ms_cs.dto.event.EventDto;
 import ru.gl.ms_cs.service.AgentService;
@@ -35,10 +37,17 @@ public class AgentController {
         return ResponseEntity.ok(responseDto);
     }
 
+    @PostMapping("/getConfiguration")
+    public ResponseEntity<AgentGetConfigurationResponseDto> auth(@RequestBody GetConfigurationRequestDto requestDto) {
+        log.info("getConfiguration: serverId={}", requestDto.getServerId());
+        AgentGetConfigurationResponseDto resp = agentService.getConfiguration(requestDto.getServerId());
+        return ResponseEntity.ok(resp);
+    }
+
     @PostMapping("/receiveEvent")
-    public ResponseEntity<AgentEventResponseDto> receiveEvent(HttpServletRequest request, @RequestBody EventDto eventDto) {
-        log.info("receiveEvent: eventType={}", eventDto.getType().getName());
-        AgentEventResponseDto responseDto = agentService.receiveEventFromAgent(request, eventDto);
+    public ResponseEntity<AgentStatusResponseDto> receiveEvent(@RequestBody EventDto event) {
+        log.info("receiveEvent: eventType={}", event.getType().getName());
+        AgentStatusResponseDto responseDto = agentService.receiveEventFromAgent(event);
         return ResponseEntity.ok(responseDto);
     }
 }
