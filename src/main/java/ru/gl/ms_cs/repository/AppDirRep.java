@@ -8,4 +8,6 @@ import java.util.List;
 public interface AppDirRep extends JpaRepository<AppDir, Long> {
 
     List<AppDir> findAllByAppId(Long appId);
+
+    boolean existsByAppIdAndDirectory(Long appId, String directory);
 }

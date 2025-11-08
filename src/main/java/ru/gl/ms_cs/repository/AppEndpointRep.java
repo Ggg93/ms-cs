@@ -8,4 +8,6 @@ import java.util.List;
 public interface AppEndpointRep extends JpaRepository<AppEndpoint, Long> {
 
     List<AppEndpoint> findAllByAppId(Long appId);
+
+    boolean existsByAppIdAndEndpoint(Long appId, String endpoint);
 }

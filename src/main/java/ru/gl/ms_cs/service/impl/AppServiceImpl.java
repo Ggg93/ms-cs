@@ -8,6 +8,7 @@ import ru.gl.ms_cs.entity.App;
 import ru.gl.ms_cs.entity.AppDir;
 import ru.gl.ms_cs.entity.AppEndpoint;
 import ru.gl.ms_cs.exception.BadRequestException;
+import ru.gl.ms_cs.exception.ConflictException;
 import ru.gl.ms_cs.exception.RecordNotFoundException;
 import ru.gl.ms_cs.mapper.AppDirMapper;
 import ru.gl.ms_cs.mapper.AppEndpointMapper;
@@ -172,16 +173,28 @@ public class AppServiceImpl implements AppService {
         if (StringUtils.isNullOrEmpty(appDto.getName())) throw new BadRequestException("Не указано имя");
     }
 
-    private void validateAppDir(AppDirDto appDirDto) {
-        if (appDirDto == null) throw new BadRequestException("Отсутствует объект");
-        if (appDirDto.getAppId() == null) throw new BadRequestException("Не указано приложение");
-        if (StringUtils.isNullOrEmpty(appDirDto.getDirectory())) throw new BadRequestException("Не указана директория");
+    private void validateAppDir(AppDirDto dir) {
+        if (dir == null) throw new BadRequestException("Отсутствует объект");
+        if (dir.getAppId() == null) throw new BadRequestException("Не указано приложение");
+        if (StringUtils.isNullOrEmpty(dir.getDirectory())) throw new BadRequestException("Не указана директория");
+
+        if (dir.getAppId() != null || appDirRep.existsByAppIdAndDirectory(
+                dir.getAppId(),
+                dir.getDirectory())) {
+            throw new ConflictException("У приложения уже существует такая директория");
+        }
     }
 
-    private void validateAppEndpoint(AppEndpointDto appEndpointDto) {
-        if (appEndpointDto == null) throw new BadRequestException("Отсутствует объект");
-        if (appEndpointDto.getAppId() == null) throw new BadRequestException("Не указано приложение");
-        if (StringUtils.isNullOrEmpty(appEndpointDto.getEndpoint()))
+    private void validateAppEndpoint(AppEndpointDto endpoint) {
+        if (endpoint == null) throw new BadRequestException("Отсутствует объект");
+        if (endpoint.getAppId() == null) throw new BadRequestException("Не указано приложение");
+        if (StringUtils.isNullOrEmpty(endpoint.getEndpoint()))
             throw new BadRequestException("Не указан эндпоинт");
+
+        if (endpoint.getAppId() != null || appEndpointRep.existsByAppIdAndEndpoint(
+                endpoint.getAppId(),
+                endpoint.getEndpoint())) {
+            throw new ConflictException("У приложения уже существует такой эндпоинт");
+        }
     }
 }
