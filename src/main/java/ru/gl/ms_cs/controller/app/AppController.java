@@ -22,11 +22,32 @@ public class AppController {
         this.appService = appService;
     }
 
-    @GetMapping("/getAllAppsByServerId")
-    public ResponseEntity<List<AppDto>> getAllAppsByServerId(@RequestBody Long serverId) {
+    @GetMapping("/getAllAppsByServerId/{serverId}")
+    public ResponseEntity<List<AppDto>> getAllAppsByServerId(@PathVariable Long serverId) {
         log.info("getAllAppsByServerId: serverId={}", serverId);
         List<AppDto> apps = appService.getAllAppsByServerId(serverId);
         return ResponseEntity.ok(apps);
+    }
+
+    @GetMapping("/getAppById/{appId}")
+    public ResponseEntity<AppDto> getAppById(@PathVariable Long appId) {
+        log.info("getAppById: appId={}", appId);
+        AppDto app = appService.getAppById(appId);
+        return ResponseEntity.ok(app);
+    }
+
+    @GetMapping("/getDirsByAppId/{appId}")
+    public ResponseEntity<List<AppDirDto>> getDirsByAppId(@PathVariable Long appId) {
+        log.info("getDirsByAppId: appId={}", appId);
+        List<AppDirDto> app = appService.getDirsByAppId(appId);
+        return ResponseEntity.ok(app);
+    }
+
+    @GetMapping("/getEndpointsByAppId/{appId}")
+    public ResponseEntity<List<AppEndpointDto>> getEndpointsByAppId(@PathVariable Long appId) {
+        log.info("getEndpointsByAppId: appId={}", appId);
+        List<AppEndpointDto> app = appService.getEndpointsByAppId(appId);
+        return ResponseEntity.ok(app);
     }
 
     @PostMapping("/createApp")

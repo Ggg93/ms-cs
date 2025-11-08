@@ -54,11 +54,17 @@ public class AppServiceImpl implements AppService {
 
     @Override
     public List<AppDto> getAllAppsByServerId(Long serverId) {
-        return appRep.findAll()
+        return appRep.findAllByServerId(serverId)
                 .stream()
                 .sorted(Comparator.comparing(App::getId))
                 .map(appMapper::toDto)
                 .toList();
+    }
+
+    @Override
+    public AppDto getAppById(Long appId) {
+        App app = appRep.findById(appId).orElseThrow(() -> new RecordNotFoundException("Приложение не найдено"));
+        return appMapper.toDto(app);
     }
 
     @Override
@@ -167,6 +173,22 @@ public class AppServiceImpl implements AppService {
         logService.logDeletion(appEndpoint);
     }
 
+    @Override
+    public List<AppDirDto> getDirsByAppId(Long appId) {
+        return appDirRep.findAllByAppId(appId).stream()
+                .sorted(Comparator.comparing(AppDir::getId))
+                .map(appDirMapper::toDto)
+                .toList();
+    }
+
+    @Override
+    public List<AppEndpointDto> getEndpointsByAppId(Long appId) {
+        return appEndpointRep.findAllByAppId(appId).stream()
+                .sorted(Comparator.comparing(AppEndpoint::getId))
+                .map(appEndpointMapper::toDto)
+                .toList();
+    }
+
     private void validateApp(AppDto appDto) {
         if (appDto == null) throw new BadRequestException("Отсутствует объект");
         if (appDto.getServerId() == null) throw new BadRequestException("Не указан сервер");
@@ -178,7 +200,7 @@ public class AppServiceImpl implements AppService {
         if (dir.getAppId() == null) throw new BadRequestException("Не указано приложение");
         if (StringUtils.isNullOrEmpty(dir.getDirectory())) throw new BadRequestException("Не указана директория");
 
-        if (dir.getAppId() != null || appDirRep.existsByAppIdAndDirectory(
+        if (dir.getAppId() != null && appDirRep.existsByAppIdAndDirectory(
                 dir.getAppId(),
                 dir.getDirectory())) {
             throw new ConflictException("У приложения уже существует такая директория");
@@ -191,7 +213,7 @@ public class AppServiceImpl implements AppService {
         if (StringUtils.isNullOrEmpty(endpoint.getEndpoint()))
             throw new BadRequestException("Не указан эндпоинт");
 
-        if (endpoint.getAppId() != null || appEndpointRep.existsByAppIdAndEndpoint(
+        if (endpoint.getAppId() != null && appEndpointRep.existsByAppIdAndEndpoint(
                 endpoint.getAppId(),
                 endpoint.getEndpoint())) {
             throw new ConflictException("У приложения уже существует такой эндпоинт");
