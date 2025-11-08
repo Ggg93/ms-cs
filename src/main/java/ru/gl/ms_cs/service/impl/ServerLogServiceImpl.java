@@ -3,11 +3,16 @@ package ru.gl.ms_cs.service.impl;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.gl.ms_cs.dto.server_log.ServerLogDto;
 import ru.gl.ms_cs.entity.ServerLog;
 import ru.gl.ms_cs.enums.ServerLogOperationType;
+import ru.gl.ms_cs.enums.ServerLogSortType;
 import ru.gl.ms_cs.mapper.ServerLogMapper;
 import ru.gl.ms_cs.repository.ServerLogRep;
 import ru.gl.ms_cs.service.SecurityService;
@@ -42,16 +47,25 @@ public class ServerLogServiceImpl implements ServerLogService {
                 .toList();
     }
 
+    @Transactional(readOnly = true)
+    @Override
+    public List<ServerLogSortType> getSortTypes() {
+        return Arrays.stream(ServerLogSortType.values()).toList();
+    }
+
+    @Transactional
     @Override
     public void logCreation(Object entity) {
         saveLog(entity, null, ServerLogOperationType.CREATION);
     }
 
+    @Transactional
     @Override
     public void logUpdate(Object oldEntity, Object newEntity) {
         saveLog(newEntity, oldEntity, ServerLogOperationType.UPDATE);
     }
 
+    @Transactional
     @Override
     public void logDeletion(Object entity) {
         ServerLog log = new ServerLog();
@@ -62,6 +76,21 @@ public class ServerLogServiceImpl implements ServerLogService {
         log.setTimestamp(LocalDateTime.now());
 
         serverLogRep.save(log);
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public Page<ServerLogDto> getLogsPaged(int page, int size, ServerLogSortType sortType) {
+        securityService.ensureAdmin();
+
+        Sort sort = switch (sortType) {
+            case ID_ASC -> Sort.by("id").ascending();
+            case ID_DESC -> Sort.by("id").descending();
+        };
+
+        Pageable pageable = PageRequest.of(page, size, sort);
+        Page<ServerLog> pageResult = serverLogRep.findAll(pageable);
+        return pageResult.map(mapper::toDto);
     }
 
     private void saveLog(Object newObj, Object oldObj, ServerLogOperationType type) {
