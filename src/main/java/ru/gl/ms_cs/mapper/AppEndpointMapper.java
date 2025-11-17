@@ -20,7 +20,9 @@ public class AppEndpointMapper {
         return new AppEndpointDto(
                 appEndpoint.getId(),
                 appEndpoint.getApp().getId(),
-                appEndpoint.getEndpoint()
+                appEndpoint.getEndpoint(),
+                appEndpoint.getHttpMethod(),
+                appEndpoint.isHealthEndpoint()
         );
     }
 
@@ -32,7 +34,9 @@ public class AppEndpointMapper {
         return new AppEndpoint(
                 dto.getId(),
                 app,
-                dto.getEndpoint()
+                dto.getEndpoint(),
+                dto.getHttpMethod(),
+                dto.isHealthEndpoint()
         );
     }
 }

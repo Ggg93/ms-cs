@@ -1,12 +1,14 @@
 package ru.gl.ms_cs.service.impl;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import ru.gl.ms_cs.dto.app.AppDirDto;
 import ru.gl.ms_cs.dto.app.AppDto;
 import ru.gl.ms_cs.dto.app.AppEndpointDto;
 import ru.gl.ms_cs.entity.App;
 import ru.gl.ms_cs.entity.AppDir;
 import ru.gl.ms_cs.entity.AppEndpoint;
+import ru.gl.ms_cs.enums.HttpMethod;
 import ru.gl.ms_cs.exception.BadRequestException;
 import ru.gl.ms_cs.exception.ConflictException;
 import ru.gl.ms_cs.exception.RecordNotFoundException;
@@ -20,6 +22,7 @@ import ru.gl.ms_cs.service.AppService;
 import ru.gl.ms_cs.service.ServerLogService;
 import ru.gl.ms_cs.util.StringUtils;
 
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
@@ -189,6 +192,12 @@ public class AppServiceImpl implements AppService {
                 .toList();
     }
 
+    @Transactional(readOnly = true)
+    @Override
+    public List<HttpMethod> getHttpMethods() {
+        return Arrays.stream(HttpMethod.values()).toList();
+    }
+
     private void validateApp(AppDto appDto) {
         if (appDto == null) throw new BadRequestException("Отсутствует объект");
         if (appDto.getServerId() == null) throw new BadRequestException("Не указан сервер");
@@ -213,9 +222,10 @@ public class AppServiceImpl implements AppService {
         if (StringUtils.isNullOrEmpty(endpoint.getEndpoint()))
             throw new BadRequestException("Не указан эндпоинт");
 
-        if (endpoint.getAppId() != null && appEndpointRep.existsByAppIdAndEndpoint(
+        if (endpoint.getAppId() != null && appEndpointRep.existsByAppIdAndEndpointAndIdNot(
                 endpoint.getAppId(),
-                endpoint.getEndpoint())) {
+                endpoint.getEndpoint(),
+                endpoint.getId())) {
             throw new ConflictException("У приложения уже существует такой эндпоинт");
         }
     }

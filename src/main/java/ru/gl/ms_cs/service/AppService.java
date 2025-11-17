@@ -3,6 +3,7 @@ package ru.gl.ms_cs.service;
 import ru.gl.ms_cs.dto.app.AppDirDto;
 import ru.gl.ms_cs.dto.app.AppDto;
 import ru.gl.ms_cs.dto.app.AppEndpointDto;
+import ru.gl.ms_cs.enums.HttpMethod;
 
 import java.util.List;
 
@@ -33,4 +34,6 @@ public interface AppService {
     void deleteAppEndpoint(Long appEndpointId);
 
     AppDto getAppById(Long appId);
+
+    List<HttpMethod> getHttpMethods();
 }

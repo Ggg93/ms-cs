@@ -1,6 +1,7 @@
 package ru.gl.ms_cs.entity;
 
 import jakarta.persistence.*;
+import ru.gl.ms_cs.enums.HttpMethod;
 
 import java.util.Objects;
 
@@ -19,6 +20,13 @@ public class AppEndpoint {
     @Column(name = "endpoint", nullable = false, length = 255)
     private String endpoint;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "http_method", nullable = false)
+    private HttpMethod httpMethod;
+
+    @Column(name = "is_health_endpoint", nullable = false)
+    private boolean isHealthEndpoint;
+
     public AppEndpoint() {
     }
 
@@ -26,12 +34,16 @@ public class AppEndpoint {
         this.id = ae.id;
         this.app = ae.app;
         this.endpoint = ae.endpoint;
+        this.httpMethod = ae.httpMethod;
+        this.isHealthEndpoint = ae.isHealthEndpoint;
     }
 
-    public AppEndpoint(Long id, App app, String endpoint) {
+    public AppEndpoint(Long id, App app, String endpoint, HttpMethod httpMethod, boolean isHealthEndpoint) {
         this.id = id;
         this.app = app;
         this.endpoint = endpoint;
+        this.httpMethod = httpMethod;
+        this.isHealthEndpoint = isHealthEndpoint;
     }
 
     public Long getId() {
@@ -56,6 +68,22 @@ public class AppEndpoint {
 
     public void setEndpoint(String endpoint) {
         this.endpoint = endpoint;
+    }
+
+    public HttpMethod getHttpMethod() {
+        return httpMethod;
+    }
+
+    public void setHttpMethod(HttpMethod httpMethod) {
+        this.httpMethod = httpMethod;
+    }
+
+    public boolean isHealthEndpoint() {
+        return isHealthEndpoint;
+    }
+
+    public void setHealthEndpoint(boolean healthEndpoint) {
+        isHealthEndpoint = healthEndpoint;
     }
 
     @Override

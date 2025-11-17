@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.*;
 import ru.gl.ms_cs.dto.app.AppDirDto;
 import ru.gl.ms_cs.dto.app.AppDto;
 import ru.gl.ms_cs.dto.app.AppEndpointDto;
+import ru.gl.ms_cs.enums.HttpMethod;
 import ru.gl.ms_cs.service.AppService;
 
 import java.util.List;
@@ -101,7 +102,7 @@ public class AppController {
 
     @PutMapping("/updateAppEndpoint")
     public ResponseEntity<Void> updateAppEndpoint(@RequestBody AppEndpointDto appEndpoint) {
-        log.info("updateAppEndpoint");
+        log.info("updateAppEndpoint: id={}", appEndpoint.getId());
         appService.updateAppEndpoint(appEndpoint);
         return ResponseEntity.noContent().build();
     }
@@ -111,5 +112,12 @@ public class AppController {
         log.info("deleteAppEndpoint: id={}", id);
         appService.deleteAppEndpoint(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/getHttpMethods")
+    public ResponseEntity<List<HttpMethod>> getHttpMethods() {
+        log.info("getHttpMethods");
+        List<HttpMethod> methods = appService.getHttpMethods();
+        return ResponseEntity.ok(methods);
     }
 }

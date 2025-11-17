@@ -9,5 +9,5 @@ public interface AppEndpointRep extends JpaRepository<AppEndpoint, Long> {
 
     List<AppEndpoint> findAllByAppId(Long appId);
 
-    boolean existsByAppIdAndEndpoint(Long appId, String endpoint);
+    boolean existsByAppIdAndEndpointAndIdNot(Long appId, String endpoint, Long id);
 }
