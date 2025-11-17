@@ -53,4 +53,12 @@ public class EventConfigController {
         eventConfigService.setBotActive(id, isActive);
         return ResponseEntity.noContent().build();
     }
+
+    @PutMapping("/updateAll")
+    public ResponseEntity<Void> updateAll(
+            @RequestBody List<EventConfigDto> configs) {
+        log.info("updateAll: size={}", configs.size());
+        eventConfigService.updateAll(configs);
+        return ResponseEntity.noContent().build();
+    }
 }

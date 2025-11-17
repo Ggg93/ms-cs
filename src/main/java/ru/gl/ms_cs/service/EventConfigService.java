@@ -13,4 +13,6 @@ public interface EventConfigService {
     void setAppActive(Long id, boolean active);
 
     void setBotActive(Long id, boolean active);
+
+    void updateAll(List<EventConfigDto> eventConfigs);
 }

@@ -1,7 +1,5 @@
 package ru.gl.ms_cs.dto.event;
 
-import ru.gl.ms_cs.enums.EventType;
-
 public class EventConfigDto {
 
     private Long id;
@@ -9,13 +7,24 @@ public class EventConfigDto {
     private boolean email;
     private boolean app;
     private boolean bot;
+    private Integer frequency;
+    private Integer thresholdValue;
 
-    public EventConfigDto(Long id, EventTypeDto type, boolean email, boolean app, boolean bot) {
+    public EventConfigDto(
+            Long id,
+            EventTypeDto type,
+            boolean email,
+            boolean app,
+            boolean bot,
+            Integer frequency,
+            Integer thresholdValue) {
         this.id = id;
         this.type = type;
         this.email = email;
         this.app = app;
         this.bot = bot;
+        this.frequency = frequency;
+        this.thresholdValue = thresholdValue;
     }
 
     public Long getId() {
@@ -56,5 +65,21 @@ public class EventConfigDto {
 
     public void setBot(boolean bot) {
         this.bot = bot;
+    }
+
+    public Integer getFrequency() {
+        return frequency;
+    }
+
+    public void setFrequency(Integer frequency) {
+        this.frequency = frequency;
+    }
+
+    public Integer getThresholdValue() {
+        return thresholdValue;
+    }
+
+    public void setThresholdValue(Integer thresholdValue) {
+        this.thresholdValue = thresholdValue;
     }
 }

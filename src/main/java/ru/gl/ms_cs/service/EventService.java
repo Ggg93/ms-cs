@@ -10,4 +10,6 @@ public interface EventService {
     List<EventDto> getAll();
 
     List<EventTypeDto> getEventTypes();
+
+
 }

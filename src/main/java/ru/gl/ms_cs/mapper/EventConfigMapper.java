@@ -13,7 +13,9 @@ public class EventConfigMapper {
                 new EventTypeDto(config.getType().name(), config.getType().getDescription()),
                 config.isEmail(),
                 config.isApp(),
-                config.isBot());
+                config.isBot(),
+                config.getFrequency(),
+                config.getThresholdValue());
     }
 
 }

@@ -97,7 +97,9 @@ public class InitialDataLoader implements CommandLineRunner {
                         eventType,
                         false,
                         false,
-                        false);
+                        false,
+                        eventType.getFrequency(),
+                        eventType.getThresholdValue());
                 missingEventConfigs.add(config);
             }
 

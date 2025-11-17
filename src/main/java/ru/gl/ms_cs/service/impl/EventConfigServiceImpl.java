@@ -84,4 +84,24 @@ public class EventConfigServiceImpl implements EventConfigService {
 
         serverLogService.logUpdate(configBeforeChanges, config);
     }
+
+    @Transactional(readOnly = false)
+    @Override
+    public void updateAll(List<EventConfigDto> eventConfigs) {
+        securityService.ensureAdmin();
+
+        for (EventConfigDto dto : eventConfigs) {
+            EventConfig eventConfig = eventConfigRep.findById(dto.getId())
+                    .orElseThrow(() -> new RecordNotFoundException("Настройка не найдена"));
+            EventConfig eventConfigBeforeChanges = new EventConfig(eventConfig);
+            eventConfig.setEmail(dto.isEmail());
+            eventConfig.setApp(dto.isApp());
+            eventConfig.setBot(dto.isBot());
+            eventConfig.setFrequency(dto.getFrequency());
+            eventConfig.setThresholdValue(dto.getThresholdValue());
+
+            eventConfigRep.save(eventConfig);
+            serverLogService.logUpdate(eventConfigBeforeChanges, eventConfig);
+        }
+    }
 }

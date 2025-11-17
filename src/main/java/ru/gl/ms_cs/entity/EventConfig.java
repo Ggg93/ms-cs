@@ -1,6 +1,8 @@
 package ru.gl.ms_cs.entity;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import ru.gl.ms_cs.enums.EventType;
 
 import java.util.Objects;
@@ -26,6 +28,16 @@ public class EventConfig {
     @Column(name = "sent_via_bot")
     private boolean bot;
 
+    @Column(name = "frequency_minutes")
+    @Min(1)
+    @Max(1440)
+    private Integer frequency;
+
+    @Min(1)
+    @Max(99)
+    @Column(name = "threshold_value")
+    private Integer thresholdValue;
+
     public EventConfig() {
     }
 
@@ -35,14 +47,25 @@ public class EventConfig {
         this.email = e.email;
         this.app = e.app;
         this.bot = e.bot;
+        this.frequency = e.frequency;
+        this.thresholdValue = e.thresholdValue;
     }
 
-    public EventConfig(Long id, EventType type, boolean email, boolean app, boolean bot) {
+    public EventConfig(
+            Long id,
+            EventType type,
+            boolean email,
+            boolean app,
+            boolean bot,
+            Integer frequency,
+            Integer thresholdValue) {
         this.id = id;
         this.type = type;
         this.email = email;
         this.app = app;
         this.bot = bot;
+        this.frequency = frequency;
+        this.thresholdValue = thresholdValue;
     }
 
     public Long getId() {
@@ -83,6 +106,22 @@ public class EventConfig {
 
     public void setBot(boolean bot) {
         this.bot = bot;
+    }
+
+    public Integer getFrequency() {
+        return frequency;
+    }
+
+    public void setFrequency(Integer frequency) {
+        this.frequency = frequency;
+    }
+
+    public Integer getThresholdValue() {
+        return thresholdValue;
+    }
+
+    public void setThresholdValue(Integer thresholdValue) {
+        this.thresholdValue = thresholdValue;
     }
 
     @Override
