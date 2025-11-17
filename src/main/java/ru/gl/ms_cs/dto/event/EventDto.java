@@ -10,6 +10,9 @@ public class EventDto {
     private String serverName;
     private LocalDateTime created;
     private boolean sent;
+    private String appCode;
+    private String appName;
+    private String note;
 
     public EventDto(
             Long id,
@@ -17,13 +20,19 @@ public class EventDto {
             Long serverId,
             String serverName,
             LocalDateTime created,
-            boolean sent) {
+            boolean sent,
+            String appCode,
+            String appName,
+            String note) {
         this.id = id;
         this.type = type;
         this.serverId = serverId;
         this.serverName = serverName;
         this.created = created;
         this.sent = sent;
+        this.appCode = appCode;
+        this.appName = appName;
+        this.note = note;
     }
 
     public Long getId() {
@@ -72,5 +81,29 @@ public class EventDto {
 
     public void setSent(boolean sent) {
         this.sent = sent;
+    }
+
+    public String getAppCode() {
+        return appCode;
+    }
+
+    public void setAppCode(String appCode) {
+        this.appCode = appCode;
+    }
+
+    public String getNote() {
+        return note;
+    }
+
+    public void setNote(String note) {
+        this.note = note;
+    }
+
+    public String getAppName() {
+        return appName;
+    }
+
+    public void setAppName(String appName) {
+        this.appName = appName;
     }
 }

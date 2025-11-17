@@ -3,10 +3,12 @@ package ru.gl.ms_cs.mapper;
 import org.springframework.stereotype.Component;
 import ru.gl.ms_cs.dto.event.EventDto;
 import ru.gl.ms_cs.dto.event.EventTypeDto;
+import ru.gl.ms_cs.entity.App;
 import ru.gl.ms_cs.entity.Event;
 import ru.gl.ms_cs.entity.Server;
 import ru.gl.ms_cs.enums.EventType;
 import ru.gl.ms_cs.exception.RecordNotFoundException;
+import ru.gl.ms_cs.repository.AppRep;
 import ru.gl.ms_cs.repository.ServerRep;
 
 import java.time.LocalDateTime;
@@ -15,9 +17,11 @@ import java.time.LocalDateTime;
 public class EventMapper {
 
     private final ServerRep serverRep;
+    private final AppRep appRep;
 
-    public EventMapper(ServerRep serverRep) {
+    public EventMapper(ServerRep serverRep, AppRep appRep) {
         this.serverRep = serverRep;
+        this.appRep = appRep;
     }
 
     public EventDto toDto(Event e) {
@@ -27,7 +31,10 @@ public class EventMapper {
                 e.getServer().getId(),
                 e.getServer().getName(),
                 e.getCreated(),
-                e.isSent()
+                e.isSent(),
+                e.getApp().getCode(),
+                e.getApp().getName(),
+                e.getNote()
         );
     }
 
@@ -36,13 +43,18 @@ public class EventMapper {
         Server server = serverRep
                 .findById(eventDto.getServerId())
                 .orElseThrow(() -> new RecordNotFoundException("Сервер не найден"));
+        App app = appRep
+                .findByCode(eventDto.getAppCode())
+                .orElseThrow(() -> new RecordNotFoundException("Приложение не найдено"));
 
         return new Event(
                 eventDto.getId(),
                 EventType.getTypeByDto(eventDto.getType()),
                 server,
                 LocalDateTime.now(),
-                false
+                false,
+                app,
+                eventDto.getNote()
         );
     }
 }
