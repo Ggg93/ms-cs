@@ -51,4 +51,31 @@ public class TestServiceImpl implements TestService {
         log.info("Итого работы health-чекпоинта: {}", sessions != null);
         return sessions != null;
     }
+
+    @Override
+    public boolean testConnection(String authHeader) throws AuthenticationException {
+
+        App app = appRep.findByHostContainingOrHostContaining("localhost", "127.0.0.1")
+                .orElseThrow(() -> new RecordNotFoundException("Приложение не найдено"));
+
+        String token = app.getApiToken();
+        if (StringUtils.isNullOrEmpty(token)) {
+            log.info("Ошибка: не задан токен SELF-приложения!");
+            throw new IllegalStateException("Токен приложения отсутствует");
+        }
+
+        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+            log.info("Ошибка: не пришел токен от агента!");
+            throw new AuthenticationException("Ошибка формата токена");
+        }
+
+        String providedToken = authHeader.substring("Bearer ".length()).trim();
+        if (!token.equals(providedToken)) {
+            log.info("Ошибка: агент прислал некорректный токен");
+            throw new AuthenticationException("Ошибка авторизации");
+        }
+
+        log.info("Итого работы custom-чекпоинта: OK");
+        return true;
+    }
 }

@@ -44,4 +44,26 @@ public class TestController {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         }
     }
+
+    @GetMapping("/testConnection")
+    public ResponseEntity<Void> testConnection(@RequestHeader(value = "Authorization", required = false) String authHeader) {
+        log.info("testConnection");
+
+        try {
+            boolean isConOk = testService.testConnection(authHeader);
+            if (isConOk) {
+                return ResponseEntity.noContent().build();
+            } else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+            }
+        } catch (AuthenticationException ex) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        } catch (IllegalStateException ex) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        } catch (RecordNotFoundException ex) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
+
+
+    }
 }

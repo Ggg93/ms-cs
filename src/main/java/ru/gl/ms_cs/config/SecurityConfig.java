@@ -19,7 +19,8 @@ public class SecurityConfig {
             "/api/auth/checkSession",
             "/api/agent/checkConnection",
             "/api/agent/auth",
-            "/api/test/health"
+            "/api/test/health",
+            "/api/test/testConnection"
     };
 
     private final SessionRep sessionRep;
