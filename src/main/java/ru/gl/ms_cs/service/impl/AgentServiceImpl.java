@@ -4,24 +4,21 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import ru.gl.ms_cs.dto.agent.AgentGetConfigurationResponseDto;
 import ru.gl.ms_cs.dto.agent.AgentStatusResponseDto;
 import ru.gl.ms_cs.dto.app.AppDto;
 import ru.gl.ms_cs.dto.auth.LoginResponseDto;
+import ru.gl.ms_cs.dto.event.EventConfigDto;
 import ru.gl.ms_cs.dto.event.EventDto;
-import ru.gl.ms_cs.entity.App;
-import ru.gl.ms_cs.entity.Event;
-import ru.gl.ms_cs.entity.Server;
-import ru.gl.ms_cs.entity.Session;
+import ru.gl.ms_cs.entity.*;
 import ru.gl.ms_cs.enums.ConfigType;
 import ru.gl.ms_cs.exception.BadRequestException;
 import ru.gl.ms_cs.exception.RecordNotFoundException;
 import ru.gl.ms_cs.mapper.AppMapper;
+import ru.gl.ms_cs.mapper.EventConfigMapper;
 import ru.gl.ms_cs.mapper.EventMapper;
-import ru.gl.ms_cs.repository.AppRep;
-import ru.gl.ms_cs.repository.EventRep;
-import ru.gl.ms_cs.repository.ServerRep;
-import ru.gl.ms_cs.repository.SessionRep;
+import ru.gl.ms_cs.repository.*;
 import ru.gl.ms_cs.service.AgentService;
 import ru.gl.ms_cs.service.ConfigService;
 import ru.gl.ms_cs.service.ServerService;
@@ -40,6 +37,8 @@ public class AgentServiceImpl implements AgentService {
     private final ServerService serverService;
     private final EventRep eventRep;
     private final EventMapper eventMapper;
+    private final EventConfigRep eventConfigRep;
+    private final EventConfigMapper eventConfigMapper;
     private final ServerLogServiceImpl serverLogService;
     private final AppRep appRep;
     private final AppMapper appMapper;
@@ -51,6 +50,8 @@ public class AgentServiceImpl implements AgentService {
             ServerService serverService,
             EventRep eventRep,
             EventMapper eventMapper,
+            EventConfigRep eventConfigRep,
+            EventConfigMapper eventConfigMapper,
             ServerLogServiceImpl serverLogService,
             AppRep appRep,
             AppMapper appMapper) {
@@ -60,6 +61,8 @@ public class AgentServiceImpl implements AgentService {
         this.serverService = serverService;
         this.eventRep = eventRep;
         this.eventMapper = eventMapper;
+        this.eventConfigRep = eventConfigRep;
+        this.eventConfigMapper = eventConfigMapper;
         this.serverLogService = serverLogService;
         this.appRep = appRep;
         this.appMapper = appMapper;
@@ -70,6 +73,7 @@ public class AgentServiceImpl implements AgentService {
         return true;
     }
 
+    @Transactional
     @Override
     public LoginResponseDto auth(HttpServletRequest request) {
 
@@ -91,20 +95,33 @@ public class AgentServiceImpl implements AgentService {
         return new LoginResponseDto(session.getUuid(), null, server.getId());
     }
 
+    @Transactional(readOnly = true)
     @Override
     public AgentGetConfigurationResponseDto getConfiguration(Long serverId) {
-        List<App> apps = appRep.findAllByServerId(serverId);
-        List<AppDto> appDtos = apps.stream()
-                .map(appMapper::toDto)
-                .toList();
 
         AgentStatusResponseDto statusResponse = new AgentStatusResponseDto("OK", "");
         AgentGetConfigurationResponseDto response = new AgentGetConfigurationResponseDto(statusResponse);
-        response.getApps().addAll(appDtos);
+
+        // собираем приложения
+        List<AppDto> apps = appRep.findAllByServerId(serverId)
+                .stream()
+                .map(appMapper::toDto)
+                .toList();
+        response.getApps().addAll(apps);
+
+        // собираем приложения
+        List<EventConfigDto> eventConfigs = eventConfigRep.findAll()
+                .stream()
+                .map(eventConfigMapper::toDto)
+                .toList();
+        response.getEventConfigs().addAll(eventConfigs);
+
+        log.info("Отправляем данные: apps={}, eventConfigs={}", apps.size(), eventConfigs.size());
 
         return response;
     }
 
+    @Transactional
     @Override
     public AgentStatusResponseDto receiveEventFromAgent(EventDto eventDto) {
         if (eventDto == null) throw new BadRequestException("Ошибка: отсутствует событие");
