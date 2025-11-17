@@ -10,4 +10,5 @@ public interface AppRep extends JpaRepository<App, Long> {
 
     List<App> findAllByServerId(Long serverId);
     Optional<App> findByCode(String appCode);
+    Optional<App> findByHostContainingOrHostContaining(String host1, String host2);
 }

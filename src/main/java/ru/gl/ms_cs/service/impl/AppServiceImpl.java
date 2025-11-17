@@ -87,10 +87,17 @@ public class AppServiceImpl implements AppService {
     public void updateApp(AppDto appDto) {
         validateApp(appDto);
 
-        App appBeforeChanges = appRep
+        App app = appRep
                 .findById(appDto.getId())
                 .orElseThrow(() -> new RecordNotFoundException("Не найден объект"));
-        App app = appMapper.toEntity(appDto);
+        App appBeforeChanges = new App(app);
+
+        app.setName(appDto.getName());
+        app.setCode(appDto.getCode());
+        app.setHost(appDto.getHost());
+        app.setPort(appDto.getPort());
+        app.setApiToken(appDto.getApiToken());
+
         appRep.save(app);
 
         logService.logUpdate(appBeforeChanges, app);
