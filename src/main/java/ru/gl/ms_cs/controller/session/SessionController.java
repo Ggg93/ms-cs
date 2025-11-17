@@ -9,9 +9,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import ru.gl.ms_cs.dto.server_log.ServerLogDto;
 import ru.gl.ms_cs.dto.session.SessionDto;
-import ru.gl.ms_cs.enums.ServerLogSortType;
 import ru.gl.ms_cs.enums.SessionSortType;
 import ru.gl.ms_cs.service.SessionService;
 
