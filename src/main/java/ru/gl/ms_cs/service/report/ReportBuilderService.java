@@ -91,6 +91,9 @@ public class ReportBuilderService {
     private LocalDate calcFrom(Report report) {
         LocalDate dateFrom = LocalDate.now();
         switch (report.getPeriod()) {
+            case TODAY -> {
+                return dateFrom;
+            }
             case LAST_DAY -> dateFrom = dateFrom.minusDays(1);
             case LAST_WEEK -> dateFrom = dateFrom.minusWeeks(1);
             case LAST_MONTH -> dateFrom = dateFrom.minusMonths(1);
@@ -99,7 +102,11 @@ public class ReportBuilderService {
     }
 
     private LocalDate calcTo(Report report) {
-        return LocalDate.now();
+        LocalDate endDate = LocalDate.now();
+        switch (report.getPeriod()) {
+            case TODAY -> endDate = endDate.plusDays(1);
+        }
+        return endDate;
     }
 
     private LocalDateTime calcNextTime(Report report) {
