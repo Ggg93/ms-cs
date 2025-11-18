@@ -2,14 +2,17 @@ package ru.gl.ms_cs.controller.report;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.core.io.ByteArrayResource;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import ru.gl.ms_cs.dto.report.ReportDto;
-import ru.gl.ms_cs.dto.report.ReportFrequencyDto;
-import ru.gl.ms_cs.dto.report.ReportPeriodDto;
-import ru.gl.ms_cs.dto.report.ReportTypeDto;
+import ru.gl.ms_cs.dto.report.*;
 import ru.gl.ms_cs.service.ReportService;
 
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 @RestController
@@ -28,6 +31,27 @@ public class ReportController {
         log.info("get: id={}", id);
         ReportDto report = reportService.get(id);
         return ResponseEntity.ok(report);
+    }
+
+    @GetMapping("/printReport/{reportId}")
+    public ResponseEntity<?> printReport(@PathVariable Long reportId) {
+        log.info("printReport: id={}", reportId);
+
+        try {
+            ReportFileDto report = reportService.printReport(reportId);
+
+            ByteArrayResource resource = new ByteArrayResource(report.getFile());
+            String encodedFileName = URLEncoder.encode(report.getFileName(), StandardCharsets.UTF_8).replace("+", "%20");
+            return ResponseEntity.ok()
+                    .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"report.xlsx\"; filename*=UTF-8''" + encodedFileName)
+                    .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+                    .contentLength(report.getFile().length)
+                    .body(resource);
+        } catch (UnsupportedOperationException ex) {
+            return ResponseEntity
+                    .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Ошибка формирования отчета: " + ex.getMessage());
+        }
     }
 
     @GetMapping("/getAll")

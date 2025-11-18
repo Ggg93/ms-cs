@@ -1,11 +1,12 @@
 package ru.gl.ms_cs.service.impl;
 
+import static ru.gl.ms_cs.report.ReportUtils.*;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import ru.gl.ms_cs.dto.report.ReportDto;
-import ru.gl.ms_cs.dto.report.ReportFrequencyDto;
-import ru.gl.ms_cs.dto.report.ReportPeriodDto;
-import ru.gl.ms_cs.dto.report.ReportTypeDto;
+import ru.gl.ms_cs.dto.report.*;
 import ru.gl.ms_cs.entity.Report;
 import ru.gl.ms_cs.enums.ReportFrequency;
 import ru.gl.ms_cs.enums.ReportPeriod;
@@ -16,23 +17,28 @@ import ru.gl.ms_cs.mapper.ReportMapper;
 import ru.gl.ms_cs.repository.ReportRep;
 import ru.gl.ms_cs.service.ReportService;
 import ru.gl.ms_cs.service.ServerLogService;
+import ru.gl.ms_cs.service.report.builder.ReportBuilder;
 import ru.gl.ms_cs.util.StringUtils;
 
-import java.util.Arrays;
-import java.util.Comparator;
-import java.util.List;
+import java.util.*;
 
 @Service
 public class ReportServiceImpl implements ReportService {
 
+    private static final Logger log = LoggerFactory.getLogger(ReportServiceImpl.class);
     private final ReportRep reportRep;
     private final ReportMapper reportMapper;
+    private final Map<ReportType, ReportBuilder> builders = new HashMap<>();
     private final ServerLogService serverLogService;
 
-    public ReportServiceImpl(ReportRep reportRep, ReportMapper reportMapper, ServerLogService serverLogService) {
+    public ReportServiceImpl(ReportRep reportRep, ReportMapper reportMapper, List<ReportBuilder> builders, ServerLogService serverLogService) {
         this.reportRep = reportRep;
         this.reportMapper = reportMapper;
         this.serverLogService = serverLogService;
+
+        for (ReportBuilder builder : builders) {
+            this.builders.put(builder.getType(), builder);
+        }
     }
 
     @Transactional(readOnly = true)
@@ -109,10 +115,23 @@ public class ReportServiceImpl implements ReportService {
                 .toList();
     }
 
+    @Transactional(readOnly = true)
+    @Override
+    public ReportFileDto printReport(Long reportId) {
+        Report report = reportRep.findById(reportId).orElseThrow(() -> new RecordNotFoundException("Отчет не найден"));
+        ReportBuilder builder = builders.get(report.getType());
+        if (builder == null) {
+            log.warn("Отсутствует обработчик для отчета {}", report.getType().getDescription());
+            throw new UnsupportedOperationException("Отчет не может быть распечатан");
+        }
+        return builder.build(report, calcFrom(report), calcTo(report));
+    }
+
     void validateReportDto(ReportDto report) {
         if (report == null) throw new BadRequestException("Отчет отсутствует");
         if (StringUtils.isNullOrEmpty(report.getName())) throw new BadRequestException("Отчету не присвоено имя");
-        if (report.getName().contains("..") || report.getName().contains("/")) throw new BadRequestException("Недопустимое имя отчета");
+        if (report.getName().contains("..") || report.getName().contains("/"))
+            throw new BadRequestException("Недопустимое имя отчета");
         if (report.getReportType() == null) throw new BadRequestException("У отчета нет типа");
         if (report.getReportPeriod() == null) throw new BadRequestException("У отчета нет периода");
         if (report.getReportFrequency() == null) throw new BadRequestException("У отчета нет частоты");

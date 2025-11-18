@@ -1,9 +1,6 @@
 package ru.gl.ms_cs.service;
 
-import ru.gl.ms_cs.dto.report.ReportDto;
-import ru.gl.ms_cs.dto.report.ReportFrequencyDto;
-import ru.gl.ms_cs.dto.report.ReportPeriodDto;
-import ru.gl.ms_cs.dto.report.ReportTypeDto;
+import ru.gl.ms_cs.dto.report.*;
 
 import java.util.List;
 
@@ -24,4 +21,6 @@ public interface ReportService {
     List<ReportPeriodDto> getReportPeriods();
 
     List<ReportFrequencyDto> getReportFrequencies();
+
+    ReportFileDto printReport(Long reportId);
 }
