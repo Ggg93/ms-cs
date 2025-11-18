@@ -15,8 +15,8 @@ public class OperationMapper {
                 op.getFk(),
                 op.getServer().getId(),
                 op.getServer().getName(),
-                op.getUser().getId(),
-                op.getUser().getLogin(),
+                op.getUser() != null ? op.getUser().getId() : null,
+                op.getUser() != null ? op.getUser().getLogin() : "",
                 op.getDone()
         );
     }

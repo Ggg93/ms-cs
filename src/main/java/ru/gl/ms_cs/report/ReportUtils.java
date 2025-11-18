@@ -1,11 +1,47 @@
 package ru.gl.ms_cs.report;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Component;
+import ru.gl.ms_cs.dto.report.ReportFileDto;
 import ru.gl.ms_cs.entity.Report;
+import ru.gl.ms_cs.enums.OperationType;
+import ru.gl.ms_cs.enums.ReportType;
+import ru.gl.ms_cs.service.OperationService;
+import ru.gl.ms_cs.service.report.builder.ReportBuilder;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
+@Component
 public class ReportUtils {
+
+    private static final Logger log = LoggerFactory.getLogger(ReportUtils.class);
+    private final Map<ReportType, ReportBuilder> builders = new HashMap<>();
+    private final OperationService operationService;
+
+    public ReportUtils(List<ReportBuilder> builders, OperationService operationService) {
+        this.operationService = operationService;
+
+        for (ReportBuilder builder : builders) {
+            this.builders.put(builder.getType(), builder);
+        }
+    }
+
+    public ReportFileDto makeReport(Report report) {
+        ReportBuilder builder = builders.get(report.getType());
+        if (builder == null) {
+            log.warn("Отсутствует обработчик для отчета {}", report.getType().getDescription());
+            throw new UnsupportedOperationException("Отчет не может быть распечатан");
+        }
+        ReportFileDto file = builder.build(report, calcFrom(report), calcTo(report));
+
+        operationService.createOperation(OperationType.REPORT, report.getId());
+        return file;
+    }
 
     public static boolean isTimeToRun(Report report) {
         // не предусмотрено ни одного канала отправки

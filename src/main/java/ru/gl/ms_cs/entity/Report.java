@@ -1,6 +1,7 @@
 package ru.gl.ms_cs.entity;
 
 import jakarta.persistence.*;
+import ru.gl.ms_cs.entity.common.ServerRelated;
 import ru.gl.ms_cs.enums.ReportFrequency;
 import ru.gl.ms_cs.enums.ReportPeriod;
 import ru.gl.ms_cs.enums.ReportType;
@@ -10,7 +11,7 @@ import java.util.Objects;
 
 @Entity
 @Table(name = "reports")
-public class Report {
+public class Report implements ServerRelated {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

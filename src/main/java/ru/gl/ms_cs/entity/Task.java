@@ -1,6 +1,7 @@
 package ru.gl.ms_cs.entity;
 
 import jakarta.persistence.*;
+import ru.gl.ms_cs.entity.common.ServerRelated;
 import ru.gl.ms_cs.enums.TaskStatus;
 import ru.gl.ms_cs.enums.TaskType;
 
@@ -9,7 +10,7 @@ import java.util.Objects;
 
 @Entity
 @Table(name = "tasks")
-public class Task {
+public class Task implements ServerRelated {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

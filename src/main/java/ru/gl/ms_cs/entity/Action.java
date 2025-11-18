@@ -1,6 +1,7 @@
 package ru.gl.ms_cs.entity;
 
 import jakarta.persistence.*;
+import ru.gl.ms_cs.entity.common.ServerRelated;
 import ru.gl.ms_cs.enums.ActionType;
 
 import java.time.LocalDateTime;
@@ -8,7 +9,7 @@ import java.util.Objects;
 
 @Entity
 @Table(name = "actions")
-public class Action {
+public class Action implements ServerRelated {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

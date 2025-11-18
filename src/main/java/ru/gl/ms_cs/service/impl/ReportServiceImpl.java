@@ -14,6 +14,7 @@ import ru.gl.ms_cs.enums.ReportType;
 import ru.gl.ms_cs.exception.BadRequestException;
 import ru.gl.ms_cs.exception.RecordNotFoundException;
 import ru.gl.ms_cs.mapper.ReportMapper;
+import ru.gl.ms_cs.report.ReportUtils;
 import ru.gl.ms_cs.repository.ReportRep;
 import ru.gl.ms_cs.service.ReportService;
 import ru.gl.ms_cs.service.ServerLogService;
@@ -28,17 +29,14 @@ public class ReportServiceImpl implements ReportService {
     private static final Logger log = LoggerFactory.getLogger(ReportServiceImpl.class);
     private final ReportRep reportRep;
     private final ReportMapper reportMapper;
-    private final Map<ReportType, ReportBuilder> builders = new HashMap<>();
+    private final ReportUtils reportUtils;
     private final ServerLogService serverLogService;
 
-    public ReportServiceImpl(ReportRep reportRep, ReportMapper reportMapper, List<ReportBuilder> builders, ServerLogService serverLogService) {
+    public ReportServiceImpl(ReportRep reportRep, ReportMapper reportMapper, ReportUtils reportUtils, ServerLogService serverLogService) {
         this.reportRep = reportRep;
         this.reportMapper = reportMapper;
+        this.reportUtils = reportUtils;
         this.serverLogService = serverLogService;
-
-        for (ReportBuilder builder : builders) {
-            this.builders.put(builder.getType(), builder);
-        }
     }
 
     @Transactional(readOnly = true)
@@ -115,16 +113,12 @@ public class ReportServiceImpl implements ReportService {
                 .toList();
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     @Override
     public ReportFileDto printReport(Long reportId) {
         Report report = reportRep.findById(reportId).orElseThrow(() -> new RecordNotFoundException("Отчет не найден"));
-        ReportBuilder builder = builders.get(report.getType());
-        if (builder == null) {
-            log.warn("Отсутствует обработчик для отчета {}", report.getType().getDescription());
-            throw new UnsupportedOperationException("Отчет не может быть распечатан");
-        }
-        return builder.build(report, calcFrom(report), calcTo(report));
+        ReportFileDto file = reportUtils.makeReport(report);
+        return file;
     }
 
     void validateReportDto(ReportDto report) {
