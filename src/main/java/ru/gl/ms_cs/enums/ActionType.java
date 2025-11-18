@@ -1,9 +1,9 @@
 package ru.gl.ms_cs.enums;
 
 public enum ActionType {
-    CONNECTION_CHECK("Проверка соединения (ping)"),
-    ENDPOINT_CHECK("Проверка ответа эндпоинта (=200)"),
-    DB_HEALTH_CHECK("Проверка БД на отсутствие блокировок");
+    AGENT_CONNECTION_CHECK("Проверка связи с агентом"),
+    AGENT_HEARTBEAT_CHECK("Проверка активности агента"),
+    AGENT_VERSION_CHECK("Проверка версии агента");
 
     private final String description;
 
