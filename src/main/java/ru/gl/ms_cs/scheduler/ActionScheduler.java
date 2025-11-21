@@ -46,8 +46,8 @@ public class ActionScheduler {
     }
 
     @Scheduled(
-            initialDelayString = "60000",
-            fixedRateString = "#{T(java.lang.Long).parseLong(@environment.getProperty('action.scheduler.fixed.delay.minutes')) * 60000}"
+            initialDelayString = "60000", // 1 минута, чтобы дождаться загрузки агента, если он на том же хосте
+            fixedRateString = "#{T(java.lang.Long).parseLong(@environment.getProperty('action.scheduler.fixed.delay.seconds')) * 1000}"
     )
     @Transactional
     public void process() {
