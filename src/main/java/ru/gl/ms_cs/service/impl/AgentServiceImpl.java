@@ -21,6 +21,7 @@ import ru.gl.ms_cs.mapper.EventMapper;
 import ru.gl.ms_cs.repository.*;
 import ru.gl.ms_cs.service.AgentService;
 import ru.gl.ms_cs.service.ConfigService;
+import ru.gl.ms_cs.service.EventService;
 import ru.gl.ms_cs.service.ServerService;
 
 import java.time.LocalDateTime;
@@ -33,12 +34,10 @@ public class AgentServiceImpl implements AgentService {
     private static final Logger log = LoggerFactory.getLogger(AgentServiceImpl.class);
     private final SessionRep sessionRep;
     private final ConfigService configService;
-    private final ServerRep serverRep;
     private final ServerService serverService;
-    private final EventRep eventRep;
-    private final EventMapper eventMapper;
     private final EventConfigRep eventConfigRep;
     private final EventConfigMapper eventConfigMapper;
+    private final EventService eventService;
     private final ServerLogServiceImpl serverLogService;
     private final AppRep appRep;
     private final AppMapper appMapper;
@@ -46,23 +45,19 @@ public class AgentServiceImpl implements AgentService {
     public AgentServiceImpl(
             SessionRep sessionRep,
             ConfigService configService,
-            ServerRep serverRep,
             ServerService serverService,
-            EventRep eventRep,
-            EventMapper eventMapper,
             EventConfigRep eventConfigRep,
             EventConfigMapper eventConfigMapper,
+            EventService eventService,
             ServerLogServiceImpl serverLogService,
             AppRep appRep,
             AppMapper appMapper) {
         this.sessionRep = sessionRep;
         this.configService = configService;
-        this.serverRep = serverRep;
         this.serverService = serverService;
-        this.eventRep = eventRep;
-        this.eventMapper = eventMapper;
         this.eventConfigRep = eventConfigRep;
         this.eventConfigMapper = eventConfigMapper;
+        this.eventService = eventService;
         this.serverLogService = serverLogService;
         this.appRep = appRep;
         this.appMapper = appMapper;
@@ -124,20 +119,7 @@ public class AgentServiceImpl implements AgentService {
     @Transactional
     @Override
     public AgentStatusResponseDto receiveEventFromAgent(EventDto eventDto) {
-        if (eventDto == null) throw new BadRequestException("Ошибка: отсутствует событие");
-
-        Server server = serverRep
-                .findById(eventDto.getServerId())
-                .orElseThrow(() -> new RecordNotFoundException("Сервер не найден"));
-
-        Event event = eventMapper.toEntity(eventDto);
-        eventRep.save(event);
-        serverLogService.logCreation(event);
-        log.info("Зарегистрировано событие: сервер={}, тип={}", server.getName(), event.getType());
-
-        // тут нужно сделать алгоритм уведомления
-
-        AgentStatusResponseDto responseDto = new AgentStatusResponseDto("OK", "");
-        return responseDto;
+        eventService.createEvent(eventDto);
+        return new AgentStatusResponseDto("OK", "");
     }
 }

@@ -10,6 +10,7 @@ import ru.gl.ms_cs.enums.EventType;
 import ru.gl.ms_cs.exception.RecordNotFoundException;
 import ru.gl.ms_cs.repository.AppRep;
 import ru.gl.ms_cs.repository.ServerRep;
+import ru.gl.ms_cs.util.StringUtils;
 
 import java.time.LocalDateTime;
 
@@ -32,8 +33,8 @@ public class EventMapper {
                 e.getServer().getName(),
                 e.getCreated(),
                 e.isSent(),
-                e.getApp().getCode(),
-                e.getApp().getName(),
+                e.getApp() != null ? e.getApp().getCode() : "",
+                e.getApp() != null ? e.getApp().getName() : "",
                 e.getNote()
         );
     }
@@ -43,9 +44,13 @@ public class EventMapper {
         Server server = serverRep
                 .findById(eventDto.getServerId())
                 .orElseThrow(() -> new RecordNotFoundException("Сервер не найден"));
-        App app = appRep
-                .findByCode(eventDto.getAppCode())
-                .orElseThrow(() -> new RecordNotFoundException("Приложение не найдено"));
+
+        App app = null;
+        if (!StringUtils.isNullOrEmpty(eventDto.getAppCode())) {
+            app = appRep
+                    .findByCode(eventDto.getAppCode())
+                    .orElseThrow(() -> new RecordNotFoundException("Приложение не найдено"));
+        }
 
         return new Event(
                 eventDto.getId(),

@@ -28,7 +28,7 @@ public class Event {
     private boolean sent;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "app_id", nullable = false)
+    @JoinColumn(name = "app_id")
     private App app;
 
     @Column(name = "note", length = 1024)

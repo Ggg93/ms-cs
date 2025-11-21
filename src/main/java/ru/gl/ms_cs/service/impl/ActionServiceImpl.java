@@ -109,6 +109,15 @@ public class ActionServiceImpl implements ActionService {
                 .toList();
     }
 
+    @Override
+    public void updateLastRunTime(Action action) {
+        Action actionBeforeChanges = actionRep.findById(action.getId()).orElseThrow(() -> new RecordNotFoundException("Действие не найдено"));
+        action.setLastRun(LocalDateTime.now());
+
+        actionRep.save(action);
+        logService.logUpdate(actionBeforeChanges, action);
+    }
+
     private void validate(ActionDto action) {
         if (action == null || action.getType() == null) throw new BadRequestException("Отсутствует действие или его тип");
         serverRep.findById(action.getServerId()).orElseThrow(() -> new RecordNotFoundException("Сервер не найден"));

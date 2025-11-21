@@ -3,6 +3,7 @@ package ru.gl.ms_cs.service;
 import org.springframework.data.domain.Page;
 import ru.gl.ms_cs.dto.event.EventDto;
 import ru.gl.ms_cs.dto.event.EventTypeDto;
+import ru.gl.ms_cs.entity.Event;
 import ru.gl.ms_cs.enums.EventSortType;
 
 import java.util.List;
@@ -16,4 +17,6 @@ public interface EventService {
     List<EventSortType> getSortTypes();
 
     Page<EventDto> getEventsPaged(int page, int size, EventSortType sortType);
+
+    Event createEvent(EventDto eventDto);
 }

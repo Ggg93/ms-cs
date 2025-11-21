@@ -14,6 +14,9 @@ public class EventDto {
     private String appName;
     private String note;
 
+    public EventDto() {
+    }
+
     public EventDto(
             Long id,
             EventTypeDto type,

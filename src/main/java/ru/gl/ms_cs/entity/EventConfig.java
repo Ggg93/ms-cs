@@ -33,7 +33,7 @@ public class EventConfig {
     @Max(1440)
     private Integer frequency;
 
-    @Min(1)
+    @Min(0)
     @Max(99)
     @Column(name = "threshold_value")
     private Integer thresholdValue;

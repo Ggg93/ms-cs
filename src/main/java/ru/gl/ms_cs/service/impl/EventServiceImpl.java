@@ -1,5 +1,7 @@
 package ru.gl.ms_cs.service.impl;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -8,12 +10,17 @@ import org.springframework.transaction.annotation.Transactional;
 import ru.gl.ms_cs.dto.event.EventDto;
 import ru.gl.ms_cs.dto.event.EventTypeDto;
 import ru.gl.ms_cs.entity.Event;
+import ru.gl.ms_cs.entity.Server;
 import ru.gl.ms_cs.enums.EventSortType;
 import ru.gl.ms_cs.enums.EventType;
+import ru.gl.ms_cs.exception.BadRequestException;
+import ru.gl.ms_cs.exception.RecordNotFoundException;
 import ru.gl.ms_cs.mapper.EventMapper;
 import ru.gl.ms_cs.repository.EventRep;
+import ru.gl.ms_cs.repository.ServerRep;
 import ru.gl.ms_cs.service.EventService;
 import ru.gl.ms_cs.service.SecurityService;
+import ru.gl.ms_cs.service.ServerLogService;
 
 import java.util.Arrays;
 import java.util.Comparator;
@@ -22,14 +29,19 @@ import java.util.List;
 @Service
 public class EventServiceImpl implements EventService {
 
+    private static final Logger log = LoggerFactory.getLogger(EventServiceImpl.class);
     private final EventRep eventRep;
     private final EventMapper eventMapper;
     private final SecurityService securityService;
+    private final ServerRep serverRep;
+    private final ServerLogService serverLogService;
 
-    public EventServiceImpl(EventRep eventRep, EventMapper eventMapper, SecurityService securityService) {
+    public EventServiceImpl(EventRep eventRep, EventMapper eventMapper, SecurityService securityService, ServerRep serverRep, ServerLogService serverLogService) {
         this.eventRep = eventRep;
         this.eventMapper = eventMapper;
         this.securityService = securityService;
+        this.serverRep = serverRep;
+        this.serverLogService = serverLogService;
     }
 
     @Transactional(readOnly = true)
@@ -68,5 +80,23 @@ public class EventServiceImpl implements EventService {
         PageRequest pageRequest = PageRequest.of(page, size, sort);
         Page<Event> responsePage = eventRep.findAll(pageRequest);
         return responsePage.map(eventMapper::toDto);
+    }
+
+    @Transactional
+    @Override
+    public Event createEvent(EventDto eventDto) {
+        if (eventDto == null) throw new BadRequestException("Ошибка: отсутствует событие");
+
+        Server server = serverRep
+                .findById(eventDto.getServerId())
+                .orElseThrow(() -> new RecordNotFoundException("Сервер не найден"));
+
+        Event event = eventMapper.toEntity(eventDto);
+        eventRep.save(event);
+        serverLogService.logCreation(event);
+        log.info("Зарегистрировано событие: сервер={}, тип={}", server.getName(), event.getType());
+
+        // тут нужно сделать алгоритм уведомления
+        return event;
     }
 }
