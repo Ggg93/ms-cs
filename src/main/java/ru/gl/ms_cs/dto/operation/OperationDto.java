@@ -12,6 +12,8 @@ public class OperationDto {
     private Long userId;
     private String userLogin;
     private LocalDateTime done;
+    private String fkName;
+    private String info;
 
     public OperationDto(
             Long id,
@@ -21,7 +23,9 @@ public class OperationDto {
             String serverName,
             Long userId,
             String userLogin,
-            LocalDateTime done) {
+            LocalDateTime done,
+            String fkName,
+            String info) {
         this.id = id;
         this.type = type;
         this.fk = fk;
@@ -30,6 +34,8 @@ public class OperationDto {
         this.userId = userId;
         this.userLogin = userLogin;
         this.done = done;
+        this.fkName = fkName;
+        this.info = info;
     }
 
     public Long getId() {
@@ -94,5 +100,21 @@ public class OperationDto {
 
     public void setDone(LocalDateTime done) {
         this.done = done;
+    }
+
+    public String getFkName() {
+        return fkName;
+    }
+
+    public void setFkName(String fkName) {
+        this.fkName = fkName;
+    }
+
+    public String getInfo() {
+        return info;
+    }
+
+    public void setInfo(String info) {
+        this.info = info;
     }
 }

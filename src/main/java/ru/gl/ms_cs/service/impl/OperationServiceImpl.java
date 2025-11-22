@@ -83,7 +83,7 @@ public class OperationServiceImpl implements OperationService {
 
     @Transactional
     @Override
-    public Operation createOperation(OperationType operationType, Long fk) {
+    public Operation createOperation(OperationType operationType, Long fk, String info) {
         if (operationType == null || fk == null) throw new RuntimeException("Неверный запрос создания операции");
 
         Optional<ServerRelated> entityOpt = validationService.findByTypeAndId(operationType, fk);
@@ -102,6 +102,7 @@ public class OperationServiceImpl implements OperationService {
         op.setServer(server);
         op.setUser(user);
         op.setDone(LocalDateTime.now());
+        op.setInfo(info);
         operationRep.save(op);
 
         serverLogService.logCreation(op);

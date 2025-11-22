@@ -18,7 +18,7 @@ public interface OperationService {
 
     List<OperationTypeDto> getOperationTypes();
 
-    Operation createOperation(OperationType operationType, Long fk);
+    Operation createOperation(OperationType operationType, Long fk, String info);
 
     List<OperationSortType> getSortTypes();
 

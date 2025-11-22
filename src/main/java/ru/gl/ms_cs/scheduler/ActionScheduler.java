@@ -56,45 +56,57 @@ public class ActionScheduler {
         log.info("Действий к выполнению: {}", readyForRunActions.size());
 
         for (Action action : readyForRunActions) {
-            try {
-                operationService.createOperation(OperationType.ACTION, action.getId());
+            String operationInfo = "";
+            String error = "";
 
+            try {
                 switch (action.getType()) {
                     case AGENT_CONNECTION_CHECK -> {
                         String response = agentApiService.checkConnection(action.getServer());
                         if (StringUtils.isNullOrEmpty(response)) {
-                            log.error("СОБЫТИЕ: некорректный ответ проверки связи. Агент={}",
-                                    action.getServer().getId());
+                            error = "СОБЫТИЕ: некорректный ответ проверки связи. Агент=" + action.getServer().getId();
+                            log.error(error);
                             createEvent(action);
+                        } else {
+                            operationInfo = "Агент N" + action.getServer().getId() + " на связи. ОК";
                         }
                     }
                     case AGENT_HEARTBEAT_CHECK -> {
                         HeartbeatResponse response = agentApiService.checkHeartbeat(action.getServer());
                         if (!okHeartbeatOk(response)) {
-                            log.error("СОБЫТИЕ: агент простаивает. Агент={}",
-                                    action.getServer().getId());
+                            error = "СОБЫТИЕ: агент простаивает. Агент=" + action.getServer().getId();
+                            log.error(error);
                             createEvent(action);
+                        } else {
+                            operationInfo = response.toString();
                         }
                     }
                     case AGENT_VERSION_CHECK -> {
                         String response = agentApiService.checkVersion(action.getServer());
                         if (response == null || !response.equals(Version.AGENT_VERSION)) {
-                            log.error("СОБЫТИЕ: не совпадает версия агента. Агент={}",
-                                    action.getServer().getId());
+                            error = "СОБЫТИЕ: не совпадает версия агента. Агент=" + action.getServer().getId();
+                            log.error(error);
                             createEvent(action);
+                        } else {
+                            operationInfo = "Версия агента: " + response + ". OK";
                         }
                     }
                 }
 
             } catch (Exception e) {
-                log.error("Не удалось выполнить действие {}, агент={}. Ошибка: {}",
-                        action.getId(),
-                        action.getServer().getId(),
-                        e.getMessage());
+                error = "Не удалось выполнить действие N" +
+                        action.getId()
+                        + ", агент="
+                        + action.getServer().getId()
+                        + ". Ошибка: "
+                        + e.getMessage();
+                log.error(error);
                 log.debug("Stacktrace: ", e);
                 createEvent(action);
             }
 
+            operationInfo = error.isEmpty() ? operationInfo : error;
+            operationService.createOperation(OperationType.ACTION, action.getId(), operationInfo);
             actionService.updateLastRunTime(action); // обновим момент выполнения задачи
         }
         log.info("Процесс выполнения регулярных действий успешно завершен");

@@ -32,6 +32,9 @@ public class Operation {
     @Column(name = "done_at", nullable = false)
     private LocalDateTime done;
 
+    @Column(name = "info", length = 500)
+    private String info;
+
     public Operation() {
     }
 
@@ -42,6 +45,7 @@ public class Operation {
         this.server = o.server;
         this.user = o.user;
         this.done = o.done;
+        this.info = o.info;
     }
 
     public Long getId() {
@@ -92,6 +96,14 @@ public class Operation {
         this.done = done;
     }
 
+    public String getInfo() {
+        return info;
+    }
+
+    public void setInfo(String info) {
+        this.info = info;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) return false;
@@ -110,8 +122,6 @@ public class Operation {
                 "id=" + id +
                 ", type=" + type +
                 ", fk=" + fk +
-                ", server=" + server +
-                ", user=" + user +
                 ", done=" + done +
                 '}';
     }

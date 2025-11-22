@@ -39,7 +39,7 @@ public class ReportUtils {
         }
         ReportFileDto file = builder.build(report, calcFrom(report), calcTo(report));
 
-        operationService.createOperation(OperationType.REPORT, report.getId());
+        operationService.createOperation(OperationType.REPORT, report.getId(), "Отчет успешно распечатан");
         return file;
     }
 
