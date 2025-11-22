@@ -87,9 +87,11 @@ public class ActionScheduler {
                 }
 
             } catch (Exception e) {
-                log.error("Не удалось выполнить действие {}, агент={}",
+                log.error("Не удалось выполнить действие {}, агент={}. Ошибка: {}",
                         action.getId(),
-                        action.getServer().getId());
+                        action.getServer().getId(),
+                        e.getMessage());
+                log.debug("Stacktrace: ", e);
                 createEvent(action);
             }
 
