@@ -78,7 +78,14 @@ public class ActionScheduler {
                             log.error(error);
                             createEvent(action);
                         } else {
-                            operationInfo = response.toString();
+                            StringBuilder sb = new StringBuilder();
+                            sb.append("Агент работает корретно. ")
+                                    .append("За последние ").append(response.getWindowMinutes()).append(" мин: ")
+                                    .append("выполнено ").append(response.getChecks()).append(" проверок, ")
+                                    .append("зарегистрировано ").append(response.getEvents()).append(" событий. ")
+                                    .append("Конфигурация получена ").append(response.getLastConfigReceivedFormatted()).append(". ")
+                                    .append("OK.");
+                            operationInfo = sb.toString();
                         }
                     }
                     case AGENT_VERSION_CHECK -> {
