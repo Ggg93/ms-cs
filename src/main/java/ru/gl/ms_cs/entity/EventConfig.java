@@ -29,7 +29,7 @@ public class EventConfig {
     private boolean bot;
 
     @Column(name = "frequency_minutes")
-    @Min(1)
+    @Min(0)
     @Max(1440)
     private Integer frequency;
 

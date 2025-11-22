@@ -18,9 +18,9 @@ public enum EventType {
     OS_HIGH_LOAD("ОС: высокая загруженность ЦП", 30, 90),
 
     // ЦС: события, генерируемые при выполнении действий ЦС
-    AGENT_DISCONNECTED("ЦС: отсутствует связь с агентом", 1, 0),
-    AGENT_BAD_HEALTH("ЦС: агент не выполняет работу", 1, 0),
-    AGENT_OLD_VERSION("ЦС: версия агента устарела", 1, 0);
+    AGENT_DISCONNECTED("ЦС: отсутствует связь с агентом", 0, 0),
+    AGENT_BAD_HEALTH("ЦС: агент не выполняет работу", 0, 0),
+    AGENT_OLD_VERSION("ЦС: версия агента устарела", 0, 0);
 
     private final String description;
     private final Integer frequency;
