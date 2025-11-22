@@ -29,22 +29,37 @@ public class AgentApiService {
     }
 
     @Retryable(value = {ResourceAccessException.class, HttpServerErrorException.class}, maxAttempts = 3,
-            backoff = @Backoff(delay = 5000, multiplier = 2))
+            backoff = @Backoff(delay = 3000, multiplier = 2))
     public String checkConnection(Server agent) {
         String agentUrl = createUrl(agent, ActionType.AGENT_CONNECTION_CHECK);
         return getResponse(agentUrl, String.class);
     }
 
     @Retryable(value = {ResourceAccessException.class, HttpServerErrorException.class}, maxAttempts = 3,
-            backoff = @Backoff(delay = 5000, multiplier = 2))
+            backoff = @Backoff(delay = 3000, multiplier = 2))
     public HeartbeatResponse checkHeartbeat(Server agent) {
         String agentUrl = createUrl(agent, ActionType.AGENT_HEARTBEAT_CHECK);
         return getResponse(agentUrl, HeartbeatResponse.class);
     }
 
     @Retryable(value = {ResourceAccessException.class, HttpServerErrorException.class}, maxAttempts = 3,
-            backoff = @Backoff(delay = 5000, multiplier = 2))
+            backoff = @Backoff(delay = 3000, multiplier = 2))
     public String checkVersion(Server agent) {
+        String agentUrl = createUrl(agent, ActionType.AGENT_VERSION_CHECK);
+        return getResponse(agentUrl, String.class);
+    }
+
+    public String checkConnectionOnce(Server agent) {
+        String agentUrl = createUrl(agent, ActionType.AGENT_CONNECTION_CHECK);
+        return getResponse(agentUrl, String.class);
+    }
+
+    public HeartbeatResponse checkHeartbeatOnce(Server agent) {
+        String agentUrl = createUrl(agent, ActionType.AGENT_HEARTBEAT_CHECK);
+        return getResponse(agentUrl, HeartbeatResponse.class);
+    }
+
+    public String checkVersionOnce(Server agent) {
         String agentUrl = createUrl(agent, ActionType.AGENT_VERSION_CHECK);
         return getResponse(agentUrl, String.class);
     }

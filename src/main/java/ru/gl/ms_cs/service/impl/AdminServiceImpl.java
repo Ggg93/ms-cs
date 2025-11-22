@@ -62,7 +62,7 @@ public class AdminServiceImpl implements AdminService {
             }
 
             try {
-                String response = agentApiService.checkConnection(agent);
+                String response = agentApiService.checkConnectionOnce(agent);
                 if (!StringUtils.isNullOrEmpty(response)) {
                     agentState.setConnected(true);
                 } else {
@@ -73,7 +73,7 @@ public class AdminServiceImpl implements AdminService {
             }
 
             try {
-                HeartbeatResponse response = agentApiService.checkHeartbeat(agent);
+                HeartbeatResponse response = agentApiService.checkHeartbeatOnce(agent);
                 agentState.setHeartbeatResponse(response);
             } catch (Exception e) {
                 log.info("Агент ответил нештатно на heartbeat-check");
@@ -81,7 +81,7 @@ public class AdminServiceImpl implements AdminService {
             }
 
             try {
-                String response = agentApiService.checkVersion(agent);
+                String response = agentApiService.checkVersionOnce(agent);
                 agentState.setVersion(response);
             } catch (Exception e) {
                 log.info("Агент ответил нештатно на version-check");
