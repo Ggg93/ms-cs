@@ -9,7 +9,8 @@ public enum ConfigType {
     MAIL_SMTP_LOGIN("mail.smtp.login", "", "Логин SMTP", false, ConfigValueType.STRING),
     MAIL_SMTP_PASS("mail.smtp.pass", "", "Пароль SMTP", true, ConfigValueType.STRING),
     MAIL_SMTP_SSL("mail.smtp.ssl", "", "Использовать SSL/TLS при подключении к SMTP", false, ConfigValueType.BOOLEAN),
-    MAIL_SENDER_ADDRESS("mail.sender.address", "", "Адрес отправителя", false, ConfigValueType.STRING);
+    MAIL_SENDER_ADDRESS("mail.sender.address", "", "Адрес отправителя", false, ConfigValueType.STRING),
+    CS_TEST_MODE("cs.test.mode", "false", "Работа ЦС в режиме \"Тест\"", false, ConfigValueType.BOOLEAN);
 
     private final String key;
     private final String defaultValue;

@@ -63,7 +63,5 @@ public class TestController {
         } catch (RecordNotFoundException ex) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         }
-
-
     }
 }
