@@ -66,17 +66,17 @@ public class ActionScheduler {
                         if (StringUtils.isNullOrEmpty(response)) {
                             error = "СОБЫТИЕ: некорректный ответ проверки связи. Агент=" + action.getServer().getId();
                             log.error(error);
-                            createEvent(action);
+                            createEvent(action, false);
                         } else {
                             operationInfo = "Агент N" + action.getServer().getId() + " на связи. ОК";
                         }
                     }
                     case AGENT_HEARTBEAT_CHECK -> {
                         HeartbeatResponse response = agentApiService.checkHeartbeat(action.getServer());
-                        if (!okHeartbeatOk(response)) {
+                        if (!isHeartbeatOk(response)) {
                             error = "СОБЫТИЕ: агент простаивает. Агент=" + action.getServer().getId();
                             log.error(error);
-                            createEvent(action);
+                            createEvent(action, false);
                         } else {
                             StringBuilder sb = new StringBuilder();
                             sb.append("Агент работает корретно. ")
@@ -93,7 +93,7 @@ public class ActionScheduler {
                         if (response == null || !response.equals(Version.AGENT_VERSION)) {
                             error = "СОБЫТИЕ: не совпадает версия агента. Агент=" + action.getServer().getId();
                             log.error(error);
-                            createEvent(action);
+                            createEvent(action, false);
                         } else {
                             operationInfo = "Версия агента: " + response + ". OK";
                         }
@@ -109,7 +109,7 @@ public class ActionScheduler {
                         + e.getMessage();
                 log.error(error);
                 log.debug("Stacktrace: ", e);
-                createEvent(action);
+                createEvent(action, true);
             }
 
             operationInfo = error.isEmpty() ? operationInfo : error;
@@ -119,32 +119,41 @@ public class ActionScheduler {
         log.info("Процесс выполнения регулярных действий успешно завершен");
     }
 
-    private boolean okHeartbeatOk(HeartbeatResponse response) {
+    private boolean isHeartbeatOk(HeartbeatResponse response) {
         if (response == null) return false;
         return response.getChecks() != 0L || response.getEvents() != 0L;
     }
 
-    private void createEvent(Action action) {
+    private void createEvent(Action action, boolean connectionTrouble) {
         EventDto eventDto = new EventDto();
         eventDto.setServerId(action.getServer().getId());
         eventDto.setCreated(LocalDateTime.now());
 
         String note = "";
-        switch (action.getType()) {
-            case AGENT_CONNECTION_CHECK ->
-                    note = "Отсутствует связь с агентом \"" + action.getServer().getName() + "\"";
-            case AGENT_HEARTBEAT_CHECK -> note = "Отсутствует связь с агентом \"" + action.getServer().getName() + "\"";
-            case AGENT_VERSION_CHECK -> note = "Версия агента \"" + action.getServer().getName() + "\" устарела.";
+        if (connectionTrouble) {
+            note = "Отсутствует связь с агентом \"" + action.getServer().getName() + "\"";
+        } else {
+            switch (action.getType()) {
+                case AGENT_CONNECTION_CHECK -> note = "Нештатный ответ агента \"" + action.getServer().getName() + "\"";
+                case AGENT_HEARTBEAT_CHECK -> note = "Агент \"" + action.getServer().getName() + "\" простаивает";
+                case AGENT_VERSION_CHECK -> note = "Версия агента \"" + action.getServer().getName() + "\" устарела.";
+            }
         }
+
         eventDto.setNote(note);
         eventDto.setSent(false);
 
         EventType eventType = null;
-        switch (action.getType()) {
-            case AGENT_CONNECTION_CHECK -> eventType = EventType.AGENT_DISCONNECTED;
-            case AGENT_HEARTBEAT_CHECK -> eventType = EventType.AGENT_BAD_HEALTH;
-            case AGENT_VERSION_CHECK -> eventType = EventType.AGENT_OLD_VERSION;
+        if (connectionTrouble) {
+            eventType = EventType.AGENT_DISCONNECTED;
+        } else {
+            switch (action.getType()) {
+                case AGENT_CONNECTION_CHECK -> eventType = EventType.AGENT_DISCONNECTED;
+                case AGENT_HEARTBEAT_CHECK -> eventType = EventType.AGENT_BAD_HEALTH;
+                case AGENT_VERSION_CHECK -> eventType = EventType.AGENT_OLD_VERSION;
+            }
         }
+
         EventTypeDto eventTypeDto = new EventTypeDto(eventType.name(), eventType.getDescription());
         eventDto.setType(eventTypeDto);
 
