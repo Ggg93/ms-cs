@@ -1,18 +1,25 @@
 package ru.gl.ms_cs.service.impl;
 
 import jakarta.servlet.http.HttpServletRequest;
+import org.apache.coyote.BadRequestException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 import ru.gl.ms_cs.dto.agent.AgentGetConfigurationResponseDto;
 import ru.gl.ms_cs.dto.agent.AgentStatusResponseDto;
 import ru.gl.ms_cs.dto.app.AppDto;
 import ru.gl.ms_cs.dto.auth.LoginResponseDto;
 import ru.gl.ms_cs.dto.event.EventConfigDto;
 import ru.gl.ms_cs.dto.event.EventDto;
+import ru.gl.ms_cs.dto.event.EventTypeDto;
+import ru.gl.ms_cs.dto.task.TaskDto;
 import ru.gl.ms_cs.entity.*;
 import ru.gl.ms_cs.enums.ConfigType;
+import ru.gl.ms_cs.enums.EventType;
+import ru.gl.ms_cs.enums.TaskStatus;
+import ru.gl.ms_cs.exception.RecordNotFoundException;
 import ru.gl.ms_cs.mapper.AppMapper;
 import ru.gl.ms_cs.mapper.EventConfigMapper;
 import ru.gl.ms_cs.repository.*;
@@ -21,6 +28,12 @@ import ru.gl.ms_cs.service.ConfigService;
 import ru.gl.ms_cs.service.EventService;
 import ru.gl.ms_cs.service.ServerService;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
@@ -29,6 +42,7 @@ import java.util.UUID;
 public class AgentServiceImpl implements AgentService {
 
     private static final Logger log = LoggerFactory.getLogger(AgentServiceImpl.class);
+    private static final Path LOGS_DIR = Paths.get("tasks", "logs");
     private final SessionRep sessionRep;
     private final ConfigService configService;
     private final ServerService serverService;
@@ -38,6 +52,7 @@ public class AgentServiceImpl implements AgentService {
     private final ServerLogServiceImpl serverLogService;
     private final AppRep appRep;
     private final AppMapper appMapper;
+    private final TaskRep taskRep;
 
     public AgentServiceImpl(
             SessionRep sessionRep,
@@ -48,7 +63,8 @@ public class AgentServiceImpl implements AgentService {
             EventService eventService,
             ServerLogServiceImpl serverLogService,
             AppRep appRep,
-            AppMapper appMapper) {
+            AppMapper appMapper,
+            TaskRep taskRep) {
         this.sessionRep = sessionRep;
         this.configService = configService;
         this.serverService = serverService;
@@ -58,6 +74,7 @@ public class AgentServiceImpl implements AgentService {
         this.serverLogService = serverLogService;
         this.appRep = appRep;
         this.appMapper = appMapper;
+        this.taskRep = taskRep;
     }
 
     @Override
@@ -118,5 +135,73 @@ public class AgentServiceImpl implements AgentService {
     public AgentStatusResponseDto receiveEventFromAgent(EventDto eventDto) {
         eventService.createEvent(eventDto);
         return new AgentStatusResponseDto("OK", "");
+    }
+
+    @Override
+    public AgentStatusResponseDto updateTaskStatus(TaskDto taskDto) throws BadRequestException {
+        Task task = taskRep.findById(taskDto.getId())
+                .orElseThrow(() -> new RecordNotFoundException("Задача не найдена"));
+        Task taskBeforeChanges = new Task(task);
+
+        TaskStatus status = TaskStatus.valueOf(taskDto.getStatus().getName());
+        if (status != TaskStatus.DONE && status != TaskStatus.ERROR) {
+            throw new BadRequestException("Некорректный статус задачи");
+        }
+
+        if (status == task.getStatus()) {
+            return new AgentStatusResponseDto("OK", "");
+        }
+
+        task.setStatus(status);
+        task.setDone(LocalDateTime.now());
+        taskRep.save(task);
+
+        if (status == TaskStatus.ERROR) {
+            createEvent(task);
+        }
+        serverLogService.logUpdate(taskBeforeChanges, task);
+        log.info("Задача N{} переведена агентом в статус {}", task.getId(), status.name());
+
+        return new AgentStatusResponseDto("OK", "");
+    }
+
+    @Override
+    public void saveTaskLogs(Long taskId, MultipartFile file) throws IOException {
+        if (file == null || file.isEmpty()) {
+            throw new BadRequestException("Логи отсутствуют");
+        }
+
+        Path taskDir = LOGS_DIR.resolve(String.valueOf(taskId));
+        Files.createDirectories(taskDir);
+
+        String archiveName = file.getOriginalFilename();
+        if (archiveName == null) {
+            archiveName = "logs.tar.gz";
+        }
+
+        Path target = taskDir.resolve(archiveName);
+
+        log.info("Сохраняем логи задачи N{} в {}", taskId, target.toAbsolutePath());
+
+        try (InputStream is = file.getInputStream()) {
+            Files.copy(is, target, StandardCopyOption.REPLACE_EXISTING);
+        }
+    }
+
+    private void createEvent(Task task) {
+        Server agent = task.getServer();
+
+        EventDto eventDto = new EventDto();
+        eventDto.setServerId(agent.getId());
+        eventDto.setCreated(LocalDateTime.now());
+        eventDto.setNote("Агент не смог выполнить задачу N" + task.getId());
+        eventDto.setSent(false);
+
+        EventType eventType = EventType.TASK_FAILED;
+        EventTypeDto eventTypeDto = new EventTypeDto(eventType.name(), eventType.getDescription());
+        eventDto.setType(eventTypeDto);
+
+        eventDto.setServerName(agent.getName());
+        eventService.createEvent(eventDto);
     }
 }

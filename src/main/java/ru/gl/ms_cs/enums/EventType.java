@@ -20,7 +20,8 @@ public enum EventType {
     // ЦС: события, генерируемые при выполнении действий ЦС
     AGENT_DISCONNECTED("ЦС: отсутствует связь с агентом", 0, 0),
     AGENT_BAD_HEALTH("ЦС: агент не выполняет работу", 0, 0),
-    AGENT_OLD_VERSION("ЦС: версия агента устарела", 0, 0);
+    AGENT_OLD_VERSION("ЦС: версия агента устарела", 0, 0),
+    TASK_FAILED("ЦС: не удалось выполнить задачу", 0, 0);
 
     private final String description;
     private final Integer frequency;
