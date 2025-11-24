@@ -28,6 +28,10 @@ public class Task implements ServerRelated {
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "app_id")
+    private App app;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false)
     private TaskStatus status;
@@ -61,6 +65,7 @@ public class Task implements ServerRelated {
         this.periodTo = t.periodTo;
         this.created = t.created;
         this.done = t.done;
+        this.app = t.app;
     }
 
     public Long getId() {
@@ -143,6 +148,14 @@ public class Task implements ServerRelated {
         this.user = user;
     }
 
+    public App getApp() {
+        return app;
+    }
+
+    public void setApp(App app) {
+        this.app = app;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) return false;
@@ -160,8 +173,6 @@ public class Task implements ServerRelated {
         return "Task{" +
                 "id=" + id +
                 ", type=" + type +
-                ", server=" + server +
-                ", user=" + user +
                 ", status=" + status +
                 ", additionalInfo='" + additionalInfo + '\'' +
                 ", periodFrom=" + periodFrom +

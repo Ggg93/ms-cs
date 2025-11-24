@@ -1,5 +1,7 @@
 package ru.gl.ms_cs.dto.task;
 
+import ru.gl.ms_cs.dto.app.AppDto;
+
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
@@ -17,8 +19,22 @@ public class TaskDto {
     private LocalDate periodTo;
     private LocalDateTime created;
     private LocalDateTime done;
+    private AppDto app;
 
-    public TaskDto(Long id, TaskTypeDto type, TaskStatusDto status, Long serverId, String serverName, Long userId, String userLogin, String additionalInfo, LocalDate periodFrom, LocalDate periodTo, LocalDateTime created, LocalDateTime done) {
+    public TaskDto(
+            Long id,
+            TaskTypeDto type,
+            TaskStatusDto status,
+            Long serverId,
+            String serverName,
+            Long userId,
+            String userLogin,
+            String additionalInfo,
+            LocalDate periodFrom,
+            LocalDate periodTo,
+            LocalDateTime created,
+            LocalDateTime done,
+            AppDto app) {
         this.id = id;
         this.type = type;
         this.status = status;
@@ -31,6 +47,7 @@ public class TaskDto {
         this.periodTo = periodTo;
         this.created = created;
         this.done = done;
+        this.app = app;
     }
 
     public Long getId() {
@@ -127,5 +144,13 @@ public class TaskDto {
 
     public void setDone(LocalDateTime done) {
         this.done = done;
+    }
+
+    public AppDto getApp() {
+        return app;
+    }
+
+    public void setApp(AppDto app) {
+        this.app = app;
     }
 }

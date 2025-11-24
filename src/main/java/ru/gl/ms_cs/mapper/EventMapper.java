@@ -52,6 +52,8 @@ public class EventMapper {
                     .orElseThrow(() -> new RecordNotFoundException("Приложение не найдено"));
         }
 
+        String note = StringUtils.trimToSize(eventDto.getNote(), 1024);
+
         return new Event(
                 eventDto.getId(),
                 EventType.getTypeByDto(eventDto.getType()),
@@ -59,7 +61,7 @@ public class EventMapper {
                 LocalDateTime.now(),
                 false,
                 app,
-                eventDto.getNote()
+                note
         );
     }
 }
