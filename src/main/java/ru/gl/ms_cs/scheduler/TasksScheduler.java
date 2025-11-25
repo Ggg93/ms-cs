@@ -76,7 +76,7 @@ public class TasksScheduler {
                     }
                 }
             } catch (Exception e) {
-                error = "Не удалось выполнить задачу N" +
+                error = "Не удалось отправить задачу N" +
                         task.getId()
                         + ", агент="
                         + task.getServer().getId()
