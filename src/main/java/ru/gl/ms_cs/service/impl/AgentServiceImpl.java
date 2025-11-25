@@ -18,15 +18,13 @@ import ru.gl.ms_cs.dto.task.TaskDto;
 import ru.gl.ms_cs.entity.*;
 import ru.gl.ms_cs.enums.ConfigType;
 import ru.gl.ms_cs.enums.EventType;
+import ru.gl.ms_cs.enums.OperationType;
 import ru.gl.ms_cs.enums.TaskStatus;
 import ru.gl.ms_cs.exception.RecordNotFoundException;
 import ru.gl.ms_cs.mapper.AppMapper;
 import ru.gl.ms_cs.mapper.EventConfigMapper;
 import ru.gl.ms_cs.repository.*;
-import ru.gl.ms_cs.service.AgentService;
-import ru.gl.ms_cs.service.ConfigService;
-import ru.gl.ms_cs.service.EventService;
-import ru.gl.ms_cs.service.ServerService;
+import ru.gl.ms_cs.service.*;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -53,6 +51,7 @@ public class AgentServiceImpl implements AgentService {
     private final AppRep appRep;
     private final AppMapper appMapper;
     private final TaskRep taskRep;
+    private final OperationService operationService;
 
     public AgentServiceImpl(
             SessionRep sessionRep,
@@ -64,7 +63,8 @@ public class AgentServiceImpl implements AgentService {
             ServerLogServiceImpl serverLogService,
             AppRep appRep,
             AppMapper appMapper,
-            TaskRep taskRep) {
+            TaskRep taskRep,
+            OperationService operationService) {
         this.sessionRep = sessionRep;
         this.configService = configService;
         this.serverService = serverService;
@@ -75,6 +75,7 @@ public class AgentServiceImpl implements AgentService {
         this.appRep = appRep;
         this.appMapper = appMapper;
         this.taskRep = taskRep;
+        this.operationService = operationService;
     }
 
     @Override
@@ -160,6 +161,7 @@ public class AgentServiceImpl implements AgentService {
             createEvent(task);
         }
         serverLogService.logUpdate(taskBeforeChanges, task);
+        operationService.createOperation(OperationType.TASK, task.getId(), "Задача N" + task.getId() + " завершена в статусе: " + status.name());
         log.info("Задача N{} переведена агентом в статус {}", task.getId(), status.name());
 
         return new AgentStatusResponseDto("OK", "");

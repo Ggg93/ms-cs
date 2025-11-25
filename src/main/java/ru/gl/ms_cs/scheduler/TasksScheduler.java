@@ -71,7 +71,7 @@ public class TasksScheduler {
                         String response = agentApiService.sendTask(task.getServer(), taskDto);
                         log.info("Ответ агента по задаче N{}: {}", task.getId(), response);
 
-                        operationInfo = "Задача N" + task.getId() + " успешно передана агенту";
+                        operationInfo = "Задача N" + task.getId() + " успешно передана агенту и переведена в статус: " + TaskStatus.IN_WORK;
                         taskService.updateStatus(task, TaskStatus.IN_WORK); // обновим статус выполнения задачи
                     }
                 }
@@ -105,6 +105,10 @@ public class TasksScheduler {
         if (!freezedTasks.isEmpty()) {
             for (Task task : freezedTasks) {
                 taskService.updateStatus(task, TaskStatus.ERROR);
+                operationService.createOperation(
+                        OperationType.TASK,
+                        task.getId(),
+                        "Задача N" + task.getId() + " отменена в связи с превышением контрольного времени");
                 createEvent(task, EventType.TASK_FAILED);
             }
             log.info("Отменено зависших задач: {}", freezedTasks.size());
