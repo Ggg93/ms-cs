@@ -112,6 +112,9 @@ public class UserServiceImpl implements UserService {
         if (!StringUtils.isNullOrEmpty(userDto.getPassword())) {
             user.setPassword(PasswordUtil.encode(userDto.getPassword()));
         }
+        user.setPushAllowed(userDto.isPushAllowed());
+        user.setTelegramAllowed(userDto.isTelegramAllowed());
+        user.setEmailAllowed(userDto.isEmailAllowed());
 
         userRep.save(user);
         serverLogService.logUpdate(userBeforeChanges, user);

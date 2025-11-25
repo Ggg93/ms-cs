@@ -7,12 +7,25 @@ public class UserDto {
     private String email;
     private String password;
     private boolean active;
-    private String roleName; // только имя роли
+    private String roleName;
+    private boolean pushAllowed;
+    private boolean telegramAllowed;
+    private boolean emailAllowed;
 
     public UserDto() {
     }
 
-    public UserDto(Long id, String login, String longName, String email, String password, boolean active, String roleName) {
+    public UserDto(
+            Long id,
+            String login,
+            String longName,
+            String email,
+            String password,
+            Boolean active,
+            String roleName,
+            Boolean pushAllowed,
+            Boolean telegramAllowed,
+            Boolean emailAllowed) {
         this.id = id;
         this.login = login;
         this.longName = longName;
@@ -20,6 +33,9 @@ public class UserDto {
         this.password = password;
         this.active = active;
         this.roleName = roleName;
+        this.pushAllowed = pushAllowed;
+        this.telegramAllowed = telegramAllowed;
+        this.emailAllowed = emailAllowed;
     }
 
     public Long getId() {
@@ -76,5 +92,29 @@ public class UserDto {
 
     public void setPassword(String password) {
         this.password = password;
+    }
+
+    public Boolean isPushAllowed() {
+        return pushAllowed;
+    }
+
+    public void setPushAllowed(Boolean pushAllowed) {
+        this.pushAllowed = pushAllowed;
+    }
+
+    public Boolean isTelegramAllowed() {
+        return telegramAllowed;
+    }
+
+    public void setTelegramAllowed(Boolean telegramAllowed) {
+        this.telegramAllowed = telegramAllowed;
+    }
+
+    public Boolean isEmailAllowed() {
+        return emailAllowed;
+    }
+
+    public void setEmailAllowed(Boolean emailAllowed) {
+        this.emailAllowed = emailAllowed;
     }
 }

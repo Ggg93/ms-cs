@@ -31,6 +31,15 @@ public class User {
     @Column(name = "is_active")
     private boolean active;
 
+    @Column(name = "push_allowed", nullable = false)
+    private Boolean pushAllowed;
+
+    @Column(name = "telegram_allowed", nullable = false)
+    private Boolean telegramAllowed;
+
+    @Column(name = "email_allowed", nullable = false)
+    private Boolean emailAllowed;
+
     public User() {
     }
 
@@ -42,15 +51,32 @@ public class User {
         this.password = u.password;
         this.email = u.email;
         this.active = u.active;
+        this.pushAllowed = u.pushAllowed;
+        this.telegramAllowed = u.telegramAllowed;
+        this.emailAllowed = u.emailAllowed;
     }
 
-    public User(Role role, String longName, String login, String password, String email, boolean active) {
+    public User(
+            Long id,
+            Role role,
+            String longName,
+            String login,
+            String password,
+            String email,
+            boolean active,
+            boolean pushAllowed,
+            boolean telegramAllowed,
+            boolean emailAllowed) {
+        this.id = id;
         this.role = role;
         this.longName = longName;
         this.login = login;
         this.password = password;
         this.email = email;
         this.active = active;
+        this.pushAllowed = pushAllowed;
+        this.telegramAllowed = telegramAllowed;
+        this.emailAllowed = emailAllowed;
     }
 
     public Long getId() {
@@ -109,6 +135,30 @@ public class User {
         this.password = password;
     }
 
+    public Boolean isPushAllowed() {
+        return pushAllowed;
+    }
+
+    public void setPushAllowed(Boolean pushAllowed) {
+        this.pushAllowed = pushAllowed;
+    }
+
+    public Boolean isTelegramAllowed() {
+        return telegramAllowed;
+    }
+
+    public void setTelegramAllowed(Boolean telegramAllowed) {
+        this.telegramAllowed = telegramAllowed;
+    }
+
+    public Boolean isEmailAllowed() {
+        return emailAllowed;
+    }
+
+    public void setEmailAllowed(Boolean emailAllowed) {
+        this.emailAllowed = emailAllowed;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) return false;
@@ -125,7 +175,6 @@ public class User {
     public String toString() {
         return "User{" +
                 "id=" + id +
-                ", role=" + role +
                 ", longName='" + longName + '\'' +
                 ", email='" + email + '\'' +
                 ", login='" + login + '\'' +

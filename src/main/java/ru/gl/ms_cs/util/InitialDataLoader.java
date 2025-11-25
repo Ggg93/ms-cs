@@ -77,12 +77,16 @@ public class InitialDataLoader implements CommandLineRunner {
             if (adminRole.isEmpty()) throw new InvalidDatabaseStateException("Роль 'ADMIN' отсутствует в БД.");
 
             User admin = new User(
+                    null,
                     adminRole.get(),
                     "Администратор системы",
                     adminProperties.getLogin(),
                     PasswordUtil.encode(adminProperties.getPass()),
                     "",
-                    true
+                    true,
+                    false,
+                    false,
+                    false
             );
 
             userRep.save(admin);

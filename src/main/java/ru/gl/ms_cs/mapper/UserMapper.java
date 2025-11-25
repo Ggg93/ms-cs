@@ -24,18 +24,25 @@ public class UserMapper {
                 user.getEmail(),
                 password,
                 user.isActive(),
-                user.getRole().getName()
+                user.getRole().getName(),
+                user.isPushAllowed(),
+                user.isTelegramAllowed(),
+                user.isEmailAllowed()
         );
     }
 
     public User toEntity(UserDto user) {
         Role role = roleRep.findByName(user.getRoleName()).orElseThrow(() -> new RecordNotFoundException("Роль не найдена"));
         return new User(
+                user.getId(),
                 role,
                 user.getLongName(),
                 user.getLogin(),
                 user.getPassword(),
                 user.getEmail(),
-                user.isActive());
+                user.isActive(),
+                user.isPushAllowed(),
+                user.isTelegramAllowed(),
+                user.isEmailAllowed());
     }
 }
