@@ -166,24 +166,20 @@ public class AgentServiceImpl implements AgentService {
     }
 
     @Override
-    public void saveTaskLogs(Long taskId, MultipartFile file) throws IOException {
-        if (file == null || file.isEmpty()) {
+    public void saveTaskLogs(Long taskId, InputStream inputStream) throws IOException {
+        if (inputStream == null) {
             throw new BadRequestException("Логи отсутствуют");
         }
 
         Path taskDir = LOGS_DIR.resolve(String.valueOf(taskId));
         Files.createDirectories(taskDir);
 
-        String archiveName = file.getOriginalFilename();
-        if (archiveName == null) {
-            archiveName = "logs.tar.gz";
-        }
-
+        String archiveName = "logs.tar.gz";
         Path target = taskDir.resolve(archiveName);
 
         log.info("Сохраняем логи задачи N{} в {}", taskId, target.toAbsolutePath());
 
-        try (InputStream is = file.getInputStream()) {
+        try (InputStream is = inputStream) {
             Files.copy(is, target, StandardCopyOption.REPLACE_EXISTING);
         }
     }

@@ -16,6 +16,8 @@ import ru.gl.ms_cs.dto.event.EventDto;
 import ru.gl.ms_cs.dto.task.TaskDto;
 import ru.gl.ms_cs.service.AgentService;
 
+import java.io.InputStream;
+
 @RestController
 @RequestMapping("/api/agent")
 public class AgentController {
@@ -55,7 +57,7 @@ public class AgentController {
         return ResponseEntity.ok(responseDto);
     }
 
-    @PatchMapping("/updateTaskStatus")
+    @PostMapping("/updateTaskStatus")
     public ResponseEntity<AgentStatusResponseDto> updateTaskStatus(@RequestBody TaskDto task) {
         log.info("updateTaskStatus: taskId={}, status={}", task.getId(), task.getStatus().getName());
 
@@ -71,11 +73,12 @@ public class AgentController {
     @PostMapping("/uploadLogs")
     public ResponseEntity<?> uploadLogs(
             @RequestParam("taskId") Long taskId,
-            @RequestPart("file") MultipartFile file) {
-        log.info("uploadLogs: taskId={}, size={}", taskId, file.getSize());
+            HttpServletRequest request) {
+        log.info("uploadLogs: taskId={}", taskId);
 
         try {
-            agentService.saveTaskLogs(taskId, file);
+            InputStream is = request.getInputStream();
+            agentService.saveTaskLogs(taskId, is);
             return ResponseEntity.ok().build();
 
         } catch (Exception e) {

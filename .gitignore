@@ -6,6 +6,7 @@ target/
 *.env
 /logs
 /reports
+/tasks
 
 ### STS ###
 .apt_generated

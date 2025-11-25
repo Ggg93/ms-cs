@@ -10,6 +10,7 @@ import ru.gl.ms_cs.dto.event.EventDto;
 import ru.gl.ms_cs.dto.task.TaskDto;
 
 import java.io.IOException;
+import java.io.InputStream;
 
 public interface AgentService {
 
@@ -23,5 +24,5 @@ public interface AgentService {
 
     AgentStatusResponseDto updateTaskStatus(TaskDto taskDto) throws BadRequestException;
 
-    void saveTaskLogs(Long taskId, MultipartFile file) throws IOException;
+    void saveTaskLogs(Long taskId, InputStream is) throws IOException;
 }
