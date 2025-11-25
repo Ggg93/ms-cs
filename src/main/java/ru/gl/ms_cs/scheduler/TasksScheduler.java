@@ -71,7 +71,7 @@ public class TasksScheduler {
                         String response = agentApiService.sendTask(task.getServer(), taskDto);
                         log.info("Ответ агента по задаче N{}: {}", task.getId(), response);
 
-                        operationInfo = "Задача N" + task.getId() + "успешно передана агенту";
+                        operationInfo = "Задача N" + task.getId() + " успешно передана агенту";
                         taskService.updateStatus(task, TaskStatus.IN_WORK); // обновим статус выполнения задачи
                     }
                 }
