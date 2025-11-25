@@ -99,6 +99,17 @@ public class TasksScheduler {
             operationInfo = error.isEmpty() ? operationInfo : error;
             operationService.createOperation(OperationType.TASK, task.getId(), operationInfo);
         }
+
+        // находим и отменяем "зависшие" задачи
+        List<Task> freezedTasks = taskRep.findAllByStatusAndCreatedBefore(TaskStatus.IN_WORK, LocalDateTime.now().minusHours(24));
+        if (!freezedTasks.isEmpty()) {
+            for (Task task : freezedTasks) {
+                taskService.updateStatus(task, TaskStatus.ERROR);
+                createEvent(task, EventType.TASK_FAILED);
+            }
+            log.info("Отменено зависших задач: {}", freezedTasks.size());
+        }
+
         log.info("Процесс выполнения задач успешно завершен");
     }
 
