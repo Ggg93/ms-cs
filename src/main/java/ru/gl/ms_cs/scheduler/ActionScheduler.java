@@ -82,7 +82,8 @@ public class ActionScheduler {
                             sb.append("Агент работает корретно. ")
                                     .append("За последние ").append(response.getWindowMinutes()).append(" мин: ")
                                     .append("выполнено ").append(response.getChecks()).append(" проверок, ")
-                                    .append("зарегистрировано ").append(response.getEvents()).append(" событий. ")
+                                    .append("зарегистрировано ").append(response.getEvents()).append(" событий, ")
+                                    .append("выполнено ").append(response.getTasks()).append(" задач. ")
                                     .append("Конфигурация получена ").append(response.getLastConfigReceivedFormatted()).append(". ")
                                     .append("OK.");
                             operationInfo = sb.toString();

@@ -9,6 +9,7 @@ public class HeartbeatResponse {
     private Integer windowMinutes = 0;
     private Long checks = 0L;
     private Long events = 0L;
+    private Long tasks = 0L;
     private LocalDateTime lastConfigReceived = null;
 
     public HeartbeatResponse() {
@@ -28,6 +29,14 @@ public class HeartbeatResponse {
 
     public void setEvents(Long events) {
         this.events = events;
+    }
+
+    public Long getTasks() {
+        return tasks;
+    }
+
+    public void setTasks(Long tasks) {
+        this.tasks = tasks;
     }
 
     public LocalDateTime getLastConfigReceived() {
@@ -56,6 +65,7 @@ public class HeartbeatResponse {
                 "windowMinutes=" + windowMinutes +
                 ", checks=" + checks +
                 ", events=" + events +
+                ", tasks=" + tasks +
                 ", lastConfigReceived=" + lastConfigReceived +
                 '}';
     }
