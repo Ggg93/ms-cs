@@ -22,10 +22,10 @@ public class ServerLog {
     @Column(name = "field_name")
     private String fieldName;
 
-    @Column(name = "old_value")
+    @Column(name = "old_value", length = 1024)
     private String oldValue;
 
-    @Column(name = "new_value")
+    @Column(name = "new_value", length = 1024)
     private String newValue;
 
     @Enumerated(EnumType.STRING)
