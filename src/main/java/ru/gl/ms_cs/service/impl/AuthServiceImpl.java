@@ -2,6 +2,7 @@ package ru.gl.ms_cs.service.impl;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import ru.gl.ms_cs.dto.auth.LoginRequestDto;
 import ru.gl.ms_cs.dto.auth.LoginResponseDto;
 import ru.gl.ms_cs.entity.Session;
@@ -36,6 +37,7 @@ public class AuthServiceImpl implements AuthService {
         this.serverLogService = serverLogService;
     }
 
+    @Transactional
     @Override
     public LoginResponseDto login(LoginRequestDto request) {
         Optional<User> userOpt = userRep.findByLogin(request.getLogin());
@@ -61,6 +63,7 @@ public class AuthServiceImpl implements AuthService {
         return new LoginResponseDto(session.getUuid(), user.getId(), null);
     }
 
+    @Transactional
     @Override
     public boolean checkSession(String sessionId) {
         return sessionRep.findByUuid(sessionId)

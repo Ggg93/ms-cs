@@ -11,6 +11,7 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 import org.springframework.web.filter.OncePerRequestFilter;
+import ru.gl.ms_cs.dto.auth.AuthInfo;
 import ru.gl.ms_cs.entity.Session;
 import ru.gl.ms_cs.repository.SessionRep;
 
@@ -54,24 +55,27 @@ public class SessionFilter extends OncePerRequestFilter {
         }
 
         String sessionId = authHeader.substring(7);
+        AuthInfo authInfo = null;
         Optional<Session> sessionOpt = sessionRep.findByUuid(sessionId);
         if (sessionOpt.isEmpty() || sessionOpt.get().getExpiredAt().isBefore(LocalDateTime.now())) {
             log.info("UNAUTHORIZED REQUEST: unknown session!");
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             return;
+        } else {
+            authInfo = sessionRep.findAuthInfoByUuid(sessionOpt.get().getUuid()).get();
         }
 
         // добавляем Authentication в контекст
         Session session = sessionOpt.get();
         UsernamePasswordAuthenticationToken auth;
-        if (session.getUser() != null) {
+        if (authInfo.serverId() == null) {
             auth = new UsernamePasswordAuthenticationToken(
-                    session.getUser(),
+                    authInfo,
                     null,
-                    List.of(new SimpleGrantedAuthority("ROLE_" + session.getUser().getRole().getName())));
+                    List.of(new SimpleGrantedAuthority("ROLE_" + authInfo.roleName())));
         } else {
             auth = new UsernamePasswordAuthenticationToken(
-                    session.getServer(),
+                    authInfo,
                     null,
                     List.of(new SimpleGrantedAuthority("ROLE_AGENT")));
         }
