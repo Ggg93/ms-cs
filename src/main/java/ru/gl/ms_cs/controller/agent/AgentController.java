@@ -1,13 +1,10 @@
 package ru.gl.ms_cs.controller.agent;
 
 import jakarta.servlet.http.HttpServletRequest;
-import org.apache.coyote.BadRequestException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
 import ru.gl.ms_cs.dto.agent.AgentGetConfigurationResponseDto;
 import ru.gl.ms_cs.dto.agent.AgentStatusResponseDto;
 import ru.gl.ms_cs.dto.agent.GetConfigurationRequestDto;
@@ -60,13 +57,7 @@ public class AgentController {
     @PostMapping("/updateTaskStatus")
     public ResponseEntity<AgentStatusResponseDto> updateTaskStatus(@RequestBody TaskDto task) {
         log.info("updateTaskStatus: taskId={}, status={}", task.getId(), task.getStatus().getName());
-
-        AgentStatusResponseDto responseDto = null;
-        try {
-            responseDto = agentService.updateTaskStatus(task);
-        } catch (BadRequestException e) {
-            return ResponseEntity.badRequest().build();
-        }
+        AgentStatusResponseDto responseDto = agentService.updateTaskStatus(task);
         return ResponseEntity.ok(responseDto);
     }
 

@@ -1,8 +1,6 @@
 package ru.gl.ms_cs.service;
 
 import jakarta.servlet.http.HttpServletRequest;
-import org.apache.coyote.BadRequestException;
-import org.springframework.web.multipart.MultipartFile;
 import ru.gl.ms_cs.dto.agent.AgentGetConfigurationResponseDto;
 import ru.gl.ms_cs.dto.agent.AgentStatusResponseDto;
 import ru.gl.ms_cs.dto.auth.LoginResponseDto;
@@ -22,7 +20,7 @@ public interface AgentService {
 
     AgentGetConfigurationResponseDto getConfiguration(Long serverId);
 
-    AgentStatusResponseDto updateTaskStatus(TaskDto taskDto) throws BadRequestException;
+    AgentStatusResponseDto updateTaskStatus(TaskDto taskDto);
 
     void saveTaskLogs(Long taskId, InputStream is) throws IOException;
 }

@@ -1,12 +1,10 @@
 package ru.gl.ms_cs.service.impl;
 
 import jakarta.servlet.http.HttpServletRequest;
-import org.apache.coyote.BadRequestException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.multipart.MultipartFile;
 import ru.gl.ms_cs.dto.agent.AgentGetConfigurationResponseDto;
 import ru.gl.ms_cs.dto.agent.AgentStatusResponseDto;
 import ru.gl.ms_cs.dto.app.AppDto;
@@ -20,6 +18,7 @@ import ru.gl.ms_cs.enums.ConfigType;
 import ru.gl.ms_cs.enums.EventType;
 import ru.gl.ms_cs.enums.OperationType;
 import ru.gl.ms_cs.enums.TaskStatus;
+import ru.gl.ms_cs.exception.BadRequestException;
 import ru.gl.ms_cs.exception.RecordNotFoundException;
 import ru.gl.ms_cs.mapper.AppMapper;
 import ru.gl.ms_cs.mapper.EventConfigMapper;
@@ -139,14 +138,14 @@ public class AgentServiceImpl implements AgentService {
     }
 
     @Override
-    public AgentStatusResponseDto updateTaskStatus(TaskDto taskDto) throws BadRequestException {
+    public AgentStatusResponseDto updateTaskStatus(TaskDto taskDto) {
         Task task = taskRep.findById(taskDto.getId())
                 .orElseThrow(() -> new RecordNotFoundException("Задача не найдена"));
         Task taskBeforeChanges = new Task(task);
 
         TaskStatus status = TaskStatus.valueOf(taskDto.getStatus().getName());
         if (status != TaskStatus.DONE && status != TaskStatus.ERROR) {
-            throw new BadRequestException("Некорректный статус задачи");
+            throw new ru.gl.ms_cs.exception.BadRequestException("Некорректный статус задачи");
         }
 
         if (status == task.getStatus()) {
