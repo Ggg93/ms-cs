@@ -1,5 +1,6 @@
 package ru.gl.ms_cs.service.impl;
 
+import org.hibernate.Hibernate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -94,6 +95,7 @@ public class ServerLogServiceImpl implements ServerLogService {
     }
 
     private void saveLog(Object newObj, Object oldObj, ServerLogOperationType type) {
+        newObj = Hibernate.unproxy(newObj);
         String tableName = newObj.getClass().getSimpleName();
         Long tableId = getEntityId(newObj);
 

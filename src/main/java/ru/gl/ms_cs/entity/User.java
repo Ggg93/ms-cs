@@ -44,16 +44,16 @@ public class User {
     }
 
     public User(User u) {
-        this.id = u.id;
-        this.role = u.role;
-        this.longName = u.longName;
-        this.login = u.login;
-        this.password = u.password;
-        this.email = u.email;
-        this.active = u.active;
-        this.pushAllowed = u.pushAllowed;
-        this.telegramAllowed = u.telegramAllowed;
-        this.emailAllowed = u.emailAllowed;
+        this.id = u.getId();
+        this.role = u.getRole();
+        this.longName = u.getLongName();
+        this.login = u.getLogin();
+        this.password = u.getPassword();
+        this.email = u.getEmail();
+        this.active = u.isActive();
+        this.pushAllowed = u.isPushAllowed();
+        this.telegramAllowed = u.isTelegramAllowed();
+        this.emailAllowed = u.isEmailAllowed();
     }
 
     public User(
