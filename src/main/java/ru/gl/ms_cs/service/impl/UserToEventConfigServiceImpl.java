@@ -117,13 +117,9 @@ public class UserToEventConfigServiceImpl implements UserToEventConfigService {
             } else {
                 serverLogService.logCreation(entity);
             }
-
-            log.info("Привязка N{} обновлена: push={}, tg={}, email={}",
-                    entity.getId(),
-                    entity.getPushAllowed(),
-                    entity.getTelegramAllowed(),
-                    entity.getEmailAllowed());
         }
+
+        log.info("Привязки пользователя N{} обновлены", userId);
     }
 
     @Override
