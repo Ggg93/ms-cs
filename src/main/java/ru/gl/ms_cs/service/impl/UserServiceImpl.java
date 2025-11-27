@@ -6,6 +6,7 @@ import org.springframework.transaction.annotation.Transactional;
 import ru.gl.ms_cs.dto.user.UserDto;
 import ru.gl.ms_cs.entity.Role;
 import ru.gl.ms_cs.entity.User;
+import ru.gl.ms_cs.enums.CommunicationChannelType;
 import ru.gl.ms_cs.enums.RoleType;
 import ru.gl.ms_cs.exception.BadRequestException;
 import ru.gl.ms_cs.exception.ConflictException;
@@ -16,6 +17,7 @@ import ru.gl.ms_cs.repository.RoleRep;
 import ru.gl.ms_cs.repository.UserRep;
 import ru.gl.ms_cs.service.SecurityService;
 import ru.gl.ms_cs.service.UserService;
+import ru.gl.ms_cs.service.UserToEventConfigService;
 import ru.gl.ms_cs.util.PasswordUtil;
 import ru.gl.ms_cs.util.StringUtils;
 
@@ -29,6 +31,7 @@ public class UserServiceImpl implements UserService {
     private final UserRep userRep;
     private final UserMapper userMapper;
     private final RoleRep roleRep;
+    private final UserToEventConfigService userToEventConfigService;
     private final ServerLogServiceImpl serverLogService;
 
     @Autowired
@@ -36,11 +39,13 @@ public class UserServiceImpl implements UserService {
                            UserRep userRep,
                            UserMapper userMapper,
                            RoleRep roleRep,
+                           UserToEventConfigService userToEventConfigService,
                            ServerLogServiceImpl serverLogService) {
         this.securityService = securityService;
         this.userRep = userRep;
         this.userMapper = userMapper;
         this.roleRep = roleRep;
+        this.userToEventConfigService = userToEventConfigService;
         this.serverLogService = serverLogService;
     }
 
@@ -118,6 +123,9 @@ public class UserServiceImpl implements UserService {
 
         userRep.save(user);
         serverLogService.logUpdate(userBeforeChanges, user);
+
+        // отменяем привязки по каждому отмененному каналу, если были
+        deleteCancelledBindings(userBeforeChanges, user);
     }
 
     @Transactional
@@ -137,6 +145,23 @@ public class UserServiceImpl implements UserService {
     private void validateUser(UserDto user) {
         if (user == null || StringUtils.isNullOrEmpty(user.getLogin()) || StringUtils.isNullOrEmpty(user.getEmail())) {
             throw new BadRequestException("Необходимо указать логин и почту");
+        }
+    }
+
+    private void deleteCancelledBindings(User userBeforeChanges, User user) {
+        // отменяем пуши
+        if (userBeforeChanges.isPushAllowed() && !user.isPushAllowed()) {
+            userToEventConfigService.cancelCommuncationChannel(user.getId(), CommunicationChannelType.PUSH);
+        }
+
+        // отменяем телеграм-бота
+        if (userBeforeChanges.isTelegramAllowed() && !user.isTelegramAllowed()) {
+            userToEventConfigService.cancelCommuncationChannel(user.getId(), CommunicationChannelType.TELEGRAM);
+        }
+
+        // отменяем емаилы
+        if (userBeforeChanges.isEmailAllowed() && !user.isEmailAllowed()) {
+            userToEventConfigService.cancelCommuncationChannel(user.getId(), CommunicationChannelType.EMAIL);
         }
     }
 }

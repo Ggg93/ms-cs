@@ -8,6 +8,7 @@ import ru.gl.ms_cs.dto.user.UserToEventConfigFlagsBoxDto;
 import ru.gl.ms_cs.entity.EventConfig;
 import ru.gl.ms_cs.entity.User;
 import ru.gl.ms_cs.entity.UserToEventConfig;
+import ru.gl.ms_cs.enums.CommunicationChannelType;
 import ru.gl.ms_cs.exception.BadRequestException;
 import ru.gl.ms_cs.exception.RecordNotFoundException;
 import ru.gl.ms_cs.mapper.EventConfigMapper;
@@ -20,9 +21,10 @@ import ru.gl.ms_cs.service.SecurityService;
 import ru.gl.ms_cs.service.ServerLogService;
 import ru.gl.ms_cs.service.UserToEventConfigService;
 
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 public class UserToEventConfigServiceImpl implements UserToEventConfigService {
@@ -147,6 +149,33 @@ public class UserToEventConfigServiceImpl implements UserToEventConfigService {
                             bind != null ? bind.getEmailAllowed() : false);
                 }).toList();
         return res;
+    }
+
+    @Override
+    public void cancelCommuncationChannel(Long userId, CommunicationChannelType communicationChannelType) {
+
+        List<UserToEventConfig> bindings = rep.findAllByUser_Id(userId);
+        Map<Long, UserToEventConfig> bindingsBeforeChanges = bindings.stream()
+                .map(UserToEventConfig::new)
+                .collect(Collectors.toMap(UserToEventConfig::getId, b -> b));
+        log.info("найдено {} привязок пользователя N{}", bindings.size(), userId);
+        if (bindings.isEmpty()) return;
+
+        bindings.forEach(b -> {
+            switch (communicationChannelType) {
+                case PUSH -> b.setPushAllowed(false);
+                case TELEGRAM -> b.setTelegramAllowed(false);
+                case EMAIL -> b.setEmailAllowed(false);
+            }
+        });
+
+        rep.saveAll(bindings);
+        for (UserToEventConfig binding : bindings) {
+            serverLogService.logUpdate(bindingsBeforeChanges.get(binding.getId()), binding);
+        }
+        log.info("Канал {} для пользователя N{} отменен, все привязки по этому каналу удалены",
+                communicationChannelType,
+                userId);
     }
 
     private boolean validateInput(UserToEventConfigFlagsBoxDto flagsBox) {
