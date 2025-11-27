@@ -99,9 +99,9 @@ public class InitialDataLoader implements CommandLineRunner {
                 EventConfig config = new EventConfig(
                         null,
                         eventType,
-                        false,
-                        false,
-                        false,
+                        true,
+                        true,
+                        true,
                         eventType.getFrequency(),
                         eventType.getThresholdValue());
                 missingEventConfigs.add(config);
