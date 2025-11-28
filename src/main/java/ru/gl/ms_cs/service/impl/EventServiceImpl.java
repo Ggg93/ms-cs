@@ -11,6 +11,7 @@ import ru.gl.ms_cs.dto.event.EventDto;
 import ru.gl.ms_cs.dto.event.EventTypeDto;
 import ru.gl.ms_cs.entity.Event;
 import ru.gl.ms_cs.entity.Server;
+import ru.gl.ms_cs.entity.User;
 import ru.gl.ms_cs.enums.EventSortType;
 import ru.gl.ms_cs.enums.EventType;
 import ru.gl.ms_cs.exception.BadRequestException;
@@ -21,6 +22,7 @@ import ru.gl.ms_cs.repository.ServerRep;
 import ru.gl.ms_cs.service.EventService;
 import ru.gl.ms_cs.service.SecurityService;
 import ru.gl.ms_cs.service.ServerLogService;
+import ru.gl.ms_cs.service.UserToEventConfigService;
 
 import java.util.Arrays;
 import java.util.Comparator;
@@ -34,13 +36,21 @@ public class EventServiceImpl implements EventService {
     private final EventMapper eventMapper;
     private final SecurityService securityService;
     private final ServerRep serverRep;
+    private final UserToEventConfigService userToEventConfigService;
     private final ServerLogService serverLogService;
 
-    public EventServiceImpl(EventRep eventRep, EventMapper eventMapper, SecurityService securityService, ServerRep serverRep, ServerLogService serverLogService) {
+    public EventServiceImpl(
+            EventRep eventRep,
+            EventMapper eventMapper,
+            SecurityService securityService,
+            ServerRep serverRep,
+            UserToEventConfigService userToEventConfigService,
+            ServerLogService serverLogService) {
         this.eventRep = eventRep;
         this.eventMapper = eventMapper;
         this.securityService = securityService;
         this.serverRep = serverRep;
+        this.userToEventConfigService = userToEventConfigService;
         this.serverLogService = serverLogService;
     }
 
@@ -97,6 +107,11 @@ public class EventServiceImpl implements EventService {
         log.info("Зарегистрировано событие: сервер={}, тип={}", server.getName(), event.getType());
 
         // тут нужно сделать алгоритм уведомления
+        List<User> users = userToEventConfigService.findRecipientsByEventConfigId(event.getId());
+
+        // хочу просто отдать Event и List<User> какому-нибудь планировщику отправок, не ждать отправок, а сразу закатить event в БД и ответить клиенту
+        // ... тут вызываем некий планировщик
+
         return event;
     }
 }

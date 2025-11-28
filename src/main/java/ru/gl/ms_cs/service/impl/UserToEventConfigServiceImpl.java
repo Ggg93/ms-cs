@@ -19,11 +19,10 @@ import ru.gl.ms_cs.repository.UserRep;
 import ru.gl.ms_cs.repository.UserToEventConfigRep;
 import ru.gl.ms_cs.service.SecurityService;
 import ru.gl.ms_cs.service.ServerLogService;
+import ru.gl.ms_cs.service.UserService;
 import ru.gl.ms_cs.service.UserToEventConfigService;
 
-import java.util.Comparator;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -176,6 +175,22 @@ public class UserToEventConfigServiceImpl implements UserToEventConfigService {
         log.info("Канал {} для пользователя N{} отменен, все привязки по этому каналу удалены",
                 communicationChannelType,
                 userId);
+    }
+
+    @Override
+    public List<User> findRecipientsByEventConfigId(Long eventConfigId) {
+
+        List<User> users = new ArrayList<>();
+
+        List<UserToEventConfig> activeBindings = rep.findActiveBindingsByEventConfigId(eventConfigId);
+        if (activeBindings.isEmpty()) return users;
+
+        Set<Long> ids = activeBindings.stream()
+                .map(b -> b.getUser().getId())
+                .collect(Collectors.toSet());
+
+        users.addAll(userRep.findAllByIdIn(ids));
+        return users;
     }
 
     private boolean validateInput(UserToEventConfigFlagsBoxDto flagsBox) {
