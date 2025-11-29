@@ -21,6 +21,7 @@ import ru.gl.ms_cs.service.UserToEventConfigService;
 import ru.gl.ms_cs.util.PasswordUtil;
 import ru.gl.ms_cs.util.StringUtils;
 
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
@@ -141,6 +142,18 @@ public class UserServiceImpl implements UserService {
 
         userRep.delete(user);
         serverLogService.logDeletion(user);
+    }
+
+    @Override
+    public List<CommunicationChannelType> getAllowedChannels(User u) {
+
+        List<CommunicationChannelType> allowedChannels = new ArrayList<>();
+
+        if (u.isPushAllowed()) allowedChannels.add(CommunicationChannelType.PUSH);
+        if (u.isTelegramAllowed()) allowedChannels.add(CommunicationChannelType.TELEGRAM);
+        if (u.isEmailAllowed()) allowedChannels.add(CommunicationChannelType.EMAIL);
+
+        return allowedChannels;
     }
 
     private void validateUser(UserDto user) {

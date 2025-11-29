@@ -47,6 +47,16 @@ public class Event {
         this.note = note;
     }
 
+    public Event(Event e) {
+        this.id = e.getId();
+        this.type = e.getType();
+        this.server = e.getServer();
+        this.created = e.getCreated();
+        this.sent = e.isSent();
+        this.app = e.getApp();
+        this.note = e.getNote();
+    }
+
     public Long getId() {
         return id;
     }

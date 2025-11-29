@@ -19,4 +19,6 @@ public interface EventService {
     Page<EventDto> getEventsPaged(int page, int size, EventSortType sortType);
 
     Event createEvent(EventDto eventDto);
+
+    void markEventDeliveryCompleted(Long eventId);
 }

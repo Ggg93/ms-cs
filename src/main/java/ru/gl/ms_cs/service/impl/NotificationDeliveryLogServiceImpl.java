@@ -4,6 +4,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import ru.gl.ms_cs.dto.notification.NotificationDeliveryLogDto;
+import ru.gl.ms_cs.entity.Event;
+import ru.gl.ms_cs.entity.NotificationDeliveryLog;
+import ru.gl.ms_cs.entity.User;
+import ru.gl.ms_cs.enums.CommunicationChannelType;
+import ru.gl.ms_cs.enums.NotificationDeliveryStatus;
 import ru.gl.ms_cs.exception.RecordNotFoundException;
 import ru.gl.ms_cs.mapper.NotificationDeliveryLogMapper;
 import ru.gl.ms_cs.repository.EventRep;
@@ -43,5 +48,18 @@ public class NotificationDeliveryLogServiceImpl implements NotificationDeliveryL
 
         log.info("По событию N{} найдено операций отправок: {}", eventId, deliveries.size());
         return deliveries;
+    }
+
+    @Override
+    public void createNotificationDeliveryTask(Event event, User user, CommunicationChannelType channelType) {
+        NotificationDeliveryLog delivery = new NotificationDeliveryLog();
+        delivery.setUser(user);
+        delivery.setEvent(event);
+        delivery.setChannelType(channelType);
+        delivery.setDeliveryStatus(NotificationDeliveryStatus.IN_PROGRESS);
+
+        notificationDeliveryLogRep.save(delivery);
+        log.info("Задача рассылки уведомлений N{} успешно создана", delivery.getId());
+        serverLogService.logCreation(delivery);
     }
 }

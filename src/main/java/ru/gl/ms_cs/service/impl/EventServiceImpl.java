@@ -19,10 +19,12 @@ import ru.gl.ms_cs.exception.RecordNotFoundException;
 import ru.gl.ms_cs.mapper.EventMapper;
 import ru.gl.ms_cs.repository.EventRep;
 import ru.gl.ms_cs.repository.ServerRep;
+import ru.gl.ms_cs.scheduler.NotificationDeliveryScheduler;
 import ru.gl.ms_cs.service.EventService;
 import ru.gl.ms_cs.service.SecurityService;
 import ru.gl.ms_cs.service.ServerLogService;
 import ru.gl.ms_cs.service.UserToEventConfigService;
+import ru.gl.ms_cs.util.DeliveryBox;
 
 import java.util.Arrays;
 import java.util.Comparator;
@@ -38,6 +40,7 @@ public class EventServiceImpl implements EventService {
     private final ServerRep serverRep;
     private final UserToEventConfigService userToEventConfigService;
     private final ServerLogService serverLogService;
+    private final NotificationDeliveryScheduler notificationScheduler;
 
     public EventServiceImpl(
             EventRep eventRep,
@@ -45,13 +48,15 @@ public class EventServiceImpl implements EventService {
             SecurityService securityService,
             ServerRep serverRep,
             UserToEventConfigService userToEventConfigService,
-            ServerLogService serverLogService) {
+            ServerLogService serverLogService,
+            NotificationDeliveryScheduler notificationScheduler) {
         this.eventRep = eventRep;
         this.eventMapper = eventMapper;
         this.securityService = securityService;
         this.serverRep = serverRep;
         this.userToEventConfigService = userToEventConfigService;
         this.serverLogService = serverLogService;
+        this.notificationScheduler = notificationScheduler;
     }
 
     @Transactional(readOnly = true)
@@ -106,12 +111,31 @@ public class EventServiceImpl implements EventService {
         serverLogService.logCreation(event);
         log.info("Зарегистрировано событие: сервер={}, тип={}", server.getName(), event.getType());
 
-        // тут нужно сделать алгоритм уведомления
+        // определяем подписчиков события и ставим событие в очередь на отправку уведомлений
         List<User> users = userToEventConfigService.findRecipientsByEventConfigId(event.getId());
 
-        // хочу просто отдать Event и List<User> какому-нибудь планировщику отправок, не ждать отправок, а сразу закатить event в БД и ответить клиенту
-        // ... тут вызываем некий планировщик
+        // если никто не подписан на этот тип событий, то сразу помечаем, что отправки уведомлений завершены (их не будет)
+        if (users.isEmpty()) {
+            event.setSent(true);
+            eventRep.save(event);
+        }
+        notificationScheduler.submit(new DeliveryBox(event, users));
 
         return event;
+    }
+
+    @Transactional
+    @Override
+    public void markEventDeliveryCompleted(Long eventId) {
+        Event event = eventRep.findById(eventId)
+                .orElseThrow(() -> new RecordNotFoundException("Событие не найдено"));
+        Event eventBeforeChanges = new Event(event);
+
+        if (!event.isSent()) {
+            event.setSent(true);
+            eventRep.save(event);
+            serverLogService.logUpdate(eventBeforeChanges, event);
+            log.info("Событие N{} помечено как завершившее процедуру отправок", eventId);
+        }
     }
 }

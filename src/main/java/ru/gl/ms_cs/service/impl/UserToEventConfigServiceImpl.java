@@ -5,21 +5,23 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import ru.gl.ms_cs.dto.user.UserToEventConfigDto;
 import ru.gl.ms_cs.dto.user.UserToEventConfigFlagsBoxDto;
+import ru.gl.ms_cs.entity.Event;
 import ru.gl.ms_cs.entity.EventConfig;
 import ru.gl.ms_cs.entity.User;
 import ru.gl.ms_cs.entity.UserToEventConfig;
 import ru.gl.ms_cs.enums.CommunicationChannelType;
+import ru.gl.ms_cs.enums.EventType;
 import ru.gl.ms_cs.exception.BadRequestException;
 import ru.gl.ms_cs.exception.RecordNotFoundException;
 import ru.gl.ms_cs.mapper.EventConfigMapper;
 import ru.gl.ms_cs.mapper.UserMapper;
 import ru.gl.ms_cs.mapper.UserToEventConfigMapper;
 import ru.gl.ms_cs.repository.EventConfigRep;
+import ru.gl.ms_cs.repository.EventRep;
 import ru.gl.ms_cs.repository.UserRep;
 import ru.gl.ms_cs.repository.UserToEventConfigRep;
 import ru.gl.ms_cs.service.SecurityService;
 import ru.gl.ms_cs.service.ServerLogService;
-import ru.gl.ms_cs.service.UserService;
 import ru.gl.ms_cs.service.UserToEventConfigService;
 
 import java.util.*;
@@ -34,6 +36,7 @@ public class UserToEventConfigServiceImpl implements UserToEventConfigService {
     private final SecurityService securityService;
     private final ServerLogService serverLogService;
     private final UserRep userRep;
+    private final EventRep eventRep;
     private final EventConfigRep eventConfigRep;
     private final UserMapper userMapper;
     private final EventConfigMapper eventConfigMapper;
@@ -44,6 +47,7 @@ public class UserToEventConfigServiceImpl implements UserToEventConfigService {
             SecurityService securityService,
             ServerLogService serverLogService,
             UserRep userRep,
+            EventRep eventRep,
             EventConfigRep eventConfigRep,
             UserMapper userMapper,
             EventConfigMapper eventConfigMapper) {
@@ -52,6 +56,7 @@ public class UserToEventConfigServiceImpl implements UserToEventConfigService {
         this.securityService = securityService;
         this.serverLogService = serverLogService;
         this.userRep = userRep;
+        this.eventRep = eventRep;
         this.eventConfigRep = eventConfigRep;
         this.userMapper = userMapper;
         this.eventConfigMapper = eventConfigMapper;
@@ -178,11 +183,16 @@ public class UserToEventConfigServiceImpl implements UserToEventConfigService {
     }
 
     @Override
-    public List<User> findRecipientsByEventConfigId(Long eventConfigId) {
+    public List<User> findRecipientsByEventConfigId(Long eventId) {
+
+        Event event = eventRep.findById(eventId)
+                .orElseThrow(() -> new RecordNotFoundException("Событие не найдено"));
+        EventType eventType = event.getType();
+        EventConfig eventConfig = eventConfigRep.findByType(eventType).orElseThrow(() -> new RecordNotFoundException("Тип события не найден"));
 
         List<User> users = new ArrayList<>();
 
-        List<UserToEventConfig> activeBindings = rep.findActiveBindingsByEventConfigId(eventConfigId);
+        List<UserToEventConfig> activeBindings = rep.findActiveBindingsByEventConfigId(eventConfig.getId());
         if (activeBindings.isEmpty()) return users;
 
         Set<Long> ids = activeBindings.stream()
