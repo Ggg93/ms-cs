@@ -1,11 +1,10 @@
-package ru.gl.ms_cs.scheduler;
+package ru.gl.ms_cs.notification;
 
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 import ru.gl.ms_cs.entity.NotificationDeliveryLog;
 import ru.gl.ms_cs.enums.ConfigType;
-import ru.gl.ms_cs.notification.DeliveryAttemptProcessor;
 import ru.gl.ms_cs.repository.NotificationDeliveryLogRep;
 import ru.gl.ms_cs.service.ConfigService;
 

@@ -9,8 +9,6 @@ import org.springframework.stereotype.Component;
 import ru.gl.ms_cs.config.MailSender;
 import ru.gl.ms_cs.dto.event.EventDto;
 import ru.gl.ms_cs.dto.user.UserDto;
-import ru.gl.ms_cs.entity.Event;
-import ru.gl.ms_cs.entity.User;
 import ru.gl.ms_cs.enums.CommunicationChannelType;
 
 @Component
@@ -35,8 +33,8 @@ public class EmailSender implements ChannelSender {
             MimeMessage message = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
 
-            String subject = "MS CS: новое событие \"" + event.getType() + "\""
-                    + "на узле \"" + event.getServerName() + "\"";
+            String subject = "MS CS: новое событие \"" + event.getType().getDescription() + "\""
+                    + " на узле \"" + event.getServerName() + "\"";
             helper.setSubject(subject);
 
             String body = buildEmailBody(event, user);
@@ -66,11 +64,10 @@ public class EmailSender implements ChannelSender {
             appInfo = """
                     <tr>
                         <td style="font-weight: bold;">Приложение:</td>
-                        <td>%s (%s)</td>
+                        <td>%s</td>
                     </tr>
                     """.formatted(
-                    event.getAppName(),
-                    event.getAppCode()
+                    event.getAppName()
             );
         }
 

@@ -1,4 +1,4 @@
-package ru.gl.ms_cs.scheduler;
+package ru.gl.ms_cs.notification;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

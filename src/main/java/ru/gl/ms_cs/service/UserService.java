@@ -5,7 +5,6 @@ import ru.gl.ms_cs.entity.User;
 import ru.gl.ms_cs.enums.CommunicationChannelType;
 
 import java.util.List;
-import java.util.Set;
 
 public interface UserService {
 
