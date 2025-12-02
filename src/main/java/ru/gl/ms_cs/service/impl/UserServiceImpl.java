@@ -21,6 +21,7 @@ import ru.gl.ms_cs.service.UserToEventConfigService;
 import ru.gl.ms_cs.util.PasswordUtil;
 import ru.gl.ms_cs.util.StringUtils;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -172,6 +173,8 @@ public class UserServiceImpl implements UserService {
 
         String inviteToken = StringUtils.generateNumbericString(6);
         user.setTelegramToken(inviteToken);
+        user.setTelegramTokenExpiresAt(LocalDateTime.now().plusMinutes(10));
+
         userRep.save(user);
         serverLogService.logUpdate(userBeforeChanges, user);
 

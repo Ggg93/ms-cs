@@ -47,6 +47,7 @@ public class UserMapper {
                 user.isEmailAllowed(),
                 user.getTelegramAuthorized(),
                 "",
+                null,
                 null);
     }
 }

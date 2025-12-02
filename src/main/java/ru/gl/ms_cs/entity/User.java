@@ -2,6 +2,7 @@ package ru.gl.ms_cs.entity;
 
 import jakarta.persistence.*;
 
+import java.time.LocalDateTime;
 import java.util.Objects;
 
 @Entity
@@ -49,6 +50,9 @@ public class User {
     @Column(name = "telegram_chat_id")
     private Long telegramChatId;
 
+    @Column(name = "telegram_token_expires_at")
+    private LocalDateTime telegramTokenExpiresAt;
+
     public User() {
     }
 
@@ -66,6 +70,7 @@ public class User {
         this.telegramAuthorized = u.getTelegramAuthorized();
         this.telegramToken = u.getTelegramToken();
         this.telegramChatId = u.getTelegramChatId();
+        this.telegramTokenExpiresAt = u.getTelegramTokenExpiresAt();
     }
 
     public User(
@@ -81,7 +86,8 @@ public class User {
             Boolean emailAllowed,
             Boolean telegramAuthorized,
             String telegramToken,
-            Long telegramChatId) {
+            Long telegramChatId,
+            LocalDateTime telegramTokenExpiresAt) {
         this.id = id;
         this.role = role;
         this.longName = longName;
@@ -95,6 +101,7 @@ public class User {
         this.telegramAuthorized = telegramAuthorized;
         this.telegramToken = telegramToken;
         this.telegramChatId = telegramChatId;
+        this.telegramTokenExpiresAt = null;
     }
 
     public Long getId() {
@@ -199,6 +206,14 @@ public class User {
 
     public void setTelegramChatId(Long telegramChatId) {
         this.telegramChatId = telegramChatId;
+    }
+
+    public LocalDateTime getTelegramTokenExpiresAt() {
+        return telegramTokenExpiresAt;
+    }
+
+    public void setTelegramTokenExpiresAt(LocalDateTime telegramTokenExpiresAt) {
+        this.telegramTokenExpiresAt = telegramTokenExpiresAt;
     }
 
     @Override
