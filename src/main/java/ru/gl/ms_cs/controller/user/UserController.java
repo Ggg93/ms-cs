@@ -9,6 +9,7 @@ import ru.gl.ms_cs.dto.user.UserDto;
 import ru.gl.ms_cs.service.UserService;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/user")
@@ -55,5 +56,12 @@ public class UserController {
         log.info("deleteUser: id={}", id);
         userService.deleteUser(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/createInviteToken/{id}")
+    public ResponseEntity<?> createInviteToken(@PathVariable Long id) {
+        log.info("createInviteToken: userId={}", id);
+        String inviteToken = userService.generateInviteToken(id);
+        return ResponseEntity.ok(Map.of("token", inviteToken));
     }
 }

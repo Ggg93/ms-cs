@@ -20,7 +20,6 @@ import ru.gl.ms_cs.service.UserService;
 import ru.gl.ms_cs.service.UserToEventConfigService;
 import ru.gl.ms_cs.util.PasswordUtil;
 import ru.gl.ms_cs.util.StringUtils;
-import ru.gl.ms_cs.util.TelegramUtils;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -87,7 +86,7 @@ public class UserServiceImpl implements UserService {
 
         User user = userMapper.toEntity(userDto);
         user.setPassword(PasswordUtil.encode(userDto.getPassword()));
-        user.setTelegramToken(StringUtils.generateRandomString(TelegramUtils.INVITE_TOKEN_LENGTH));
+        user.setTelegramToken(StringUtils.generateNumbericString(6));
         user.setTelegramAuthorized(false);
         user = userRep.save(user);
         serverLogService.logCreation(user);
@@ -161,6 +160,22 @@ public class UserServiceImpl implements UserService {
         if (u.isEmailAllowed()) allowedChannels.add(CommunicationChannelType.EMAIL);
 
         return allowedChannels;
+    }
+
+    @Override
+    @Transactional
+    public String generateInviteToken(Long id) {
+        securityService.ensureAdmin();
+
+        User user = userRep.findById(id).orElseThrow(() -> new RecordNotFoundException("Пользователь не найден"));
+        User userBeforeChanges = new User(user);
+
+        String inviteToken = StringUtils.generateNumbericString(6);
+        user.setTelegramToken(inviteToken);
+        userRep.save(user);
+        serverLogService.logUpdate(userBeforeChanges, user);
+
+        return inviteToken;
     }
 
     private void validateUser(UserDto user) {

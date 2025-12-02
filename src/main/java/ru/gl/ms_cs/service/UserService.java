@@ -19,4 +19,6 @@ public interface UserService {
     void deleteUser(Long userId);
 
     List<CommunicationChannelType> getAllowedChannels(User u);
+
+    String generateInviteToken(Long id);
 }
