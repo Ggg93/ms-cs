@@ -88,7 +88,7 @@ public class InitialDataLoader implements CommandLineRunner {
                     false,
                     false,
                     false,
-                    StringUtils.generateRandomString(128),
+                    StringUtils.generateRandomString(TelegramUtils.INVITE_TOKEN_LENGTH),
                     null
             );
 

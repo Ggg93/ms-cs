@@ -20,6 +20,7 @@ import ru.gl.ms_cs.service.UserService;
 import ru.gl.ms_cs.service.UserToEventConfigService;
 import ru.gl.ms_cs.util.PasswordUtil;
 import ru.gl.ms_cs.util.StringUtils;
+import ru.gl.ms_cs.util.TelegramUtils;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -86,7 +87,7 @@ public class UserServiceImpl implements UserService {
 
         User user = userMapper.toEntity(userDto);
         user.setPassword(PasswordUtil.encode(userDto.getPassword()));
-        user.setTelegramToken(StringUtils.generateRandomString(128));
+        user.setTelegramToken(StringUtils.generateRandomString(TelegramUtils.INVITE_TOKEN_LENGTH));
         user.setTelegramAuthorized(false);
         user = userRep.save(user);
         serverLogService.logCreation(user);
