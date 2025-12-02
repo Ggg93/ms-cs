@@ -1,5 +1,7 @@
 package ru.gl.ms_cs.service.impl;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,6 +31,7 @@ import java.util.List;
 @Service
 public class UserServiceImpl implements UserService {
 
+    private static final Logger log = LoggerFactory.getLogger(UserServiceImpl.class);
     private final SecurityService securityService;
     private final UserRep userRep;
     private final UserMapper userMapper;
@@ -179,6 +182,45 @@ public class UserServiceImpl implements UserService {
         serverLogService.logUpdate(userBeforeChanges, user);
 
         return inviteToken;
+    }
+
+    @Transactional
+    @Override
+    public UserDto findByTelegramChatId(Long chatId) {
+
+        if (chatId == null || chatId == 0L) throw new RuntimeException("Неверный chatId");
+
+        User user = userRep
+                .findByTelegramChatId(chatId)
+                .orElse(null);
+
+        return user == null
+                ? null
+                : userMapper.toDto(user, false);
+    }
+
+    @Transactional
+    @Override
+    public boolean checkInvitationToken(Long chatId, String login, String token) {
+        User user = userRep
+                .findByLogin(login)
+                .orElseThrow(() -> new RecordNotFoundException("Пользователь не найден"));
+
+        String tokenInDb = user.getTelegramToken();
+        boolean isAuthorized = tokenInDb != null && tokenInDb.equals(token);
+        if (isAuthorized) {
+            User userBeforeChanges = new User(user);
+            user.setTelegramAuthorized(true);
+            user.setTelegramChatId(chatId);
+
+            userRep.save(user);
+            serverLogService.logUpdate(userBeforeChanges, user);
+        }
+
+        log.info("Авторизация пользователя {}: {}",
+                login,
+                isAuthorized ? "выполнена успешно" : "неудачна");
+        return isAuthorized;
     }
 
     private void validateUser(UserDto user) {

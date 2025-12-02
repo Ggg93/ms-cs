@@ -11,7 +11,8 @@ public enum ConfigType {
     MAIL_SMTP_SSL("mail.smtp.ssl", "", "Использовать SSL/TLS при подключении к SMTP", false, ConfigValueType.BOOLEAN),
     MAIL_SENDER_ADDRESS("mail.sender.address", "", "Адрес отправителя", false, ConfigValueType.STRING),
     CS_TEST_MODE("cs.test.mode", "false", "Работа ЦС в режиме \"Тест\"", false, ConfigValueType.BOOLEAN),
-    NOTIFICATION_DELIVERY_ATTEMPTS_LIMIT("notification.limit", "10", "Лимит попыток отправок уведомлений", false, ConfigValueType.INTEGER);
+    NOTIFICATION_DELIVERY_ATTEMPTS_LIMIT("notification.limit", "10", "Лимит попыток отправок уведомлений", false, ConfigValueType.INTEGER),
+    TELEGRAM_BOT_NAME("telegram.bot.name", "", "Имя Telegram-бота", false, ConfigValueType.STRING);
 
     private final String key;
     private final String defaultValue;

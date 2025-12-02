@@ -32,4 +32,6 @@ public interface UserRep extends JpaRepository<User, Long> {
                    AND u.telegramTokenExpiresAt < :now
             """)
     List<User> findAllExpiredTokens(@Param("now") LocalDateTime now);
+
+    Optional<User> findByTelegramChatId(Long telegramChatId);
 }

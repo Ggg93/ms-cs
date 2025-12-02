@@ -21,4 +21,8 @@ public interface UserService {
     List<CommunicationChannelType> getAllowedChannels(User u);
 
     String generateInviteToken(Long id);
+
+    UserDto findByTelegramChatId(Long chatId);
+
+    boolean checkInvitationToken(Long chatId, String login, String token);
 }

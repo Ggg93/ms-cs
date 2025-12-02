@@ -96,6 +96,7 @@ public class ServerLogServiceImpl implements ServerLogService {
 
     private void saveLog(Object newObj, Object oldObj, ServerLogOperationType type) {
         newObj = Hibernate.unproxy(newObj);
+        oldObj = Hibernate.unproxy(oldObj);
         String tableName = newObj.getClass().getSimpleName();
         Long tableId = getEntityId(newObj);
 
