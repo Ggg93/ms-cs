@@ -40,6 +40,15 @@ public class User {
     @Column(name = "email_allowed", nullable = false)
     private Boolean emailAllowed;
 
+    @Column(name = "telegram_authorized", nullable = false)
+    private Boolean telegramAuthorized;
+
+    @Column(name = "telegram_token", length = 255)
+    private String telegramToken;
+
+    @Column(name = "telegram_chat_id")
+    private Long telegramChatId;
+
     public User() {
     }
 
@@ -54,6 +63,9 @@ public class User {
         this.pushAllowed = u.isPushAllowed();
         this.telegramAllowed = u.isTelegramAllowed();
         this.emailAllowed = u.isEmailAllowed();
+        this.telegramAuthorized = u.getTelegramAuthorized();
+        this.telegramToken = u.getTelegramToken();
+        this.telegramChatId = u.getTelegramChatId();
     }
 
     public User(
@@ -64,9 +76,12 @@ public class User {
             String password,
             String email,
             boolean active,
-            boolean pushAllowed,
-            boolean telegramAllowed,
-            boolean emailAllowed) {
+            Boolean pushAllowed,
+            Boolean telegramAllowed,
+            Boolean emailAllowed,
+            Boolean telegramAuthorized,
+            String telegramToken,
+            Long telegramChatId) {
         this.id = id;
         this.role = role;
         this.longName = longName;
@@ -77,6 +92,9 @@ public class User {
         this.pushAllowed = pushAllowed;
         this.telegramAllowed = telegramAllowed;
         this.emailAllowed = emailAllowed;
+        this.telegramAuthorized = telegramAuthorized;
+        this.telegramToken = telegramToken;
+        this.telegramChatId = telegramChatId;
     }
 
     public Long getId() {
@@ -157,6 +175,30 @@ public class User {
 
     public void setEmailAllowed(Boolean emailAllowed) {
         this.emailAllowed = emailAllowed;
+    }
+
+    public Boolean getTelegramAuthorized() {
+        return telegramAuthorized;
+    }
+
+    public void setTelegramAuthorized(Boolean telegramAuthorized) {
+        this.telegramAuthorized = telegramAuthorized;
+    }
+
+    public String getTelegramToken() {
+        return telegramToken;
+    }
+
+    public void setTelegramToken(String telegramToken) {
+        this.telegramToken = telegramToken;
+    }
+
+    public Long getTelegramChatId() {
+        return telegramChatId;
+    }
+
+    public void setTelegramChatId(Long telegramChatId) {
+        this.telegramChatId = telegramChatId;
     }
 
     @Override

@@ -86,6 +86,8 @@ public class UserServiceImpl implements UserService {
 
         User user = userMapper.toEntity(userDto);
         user.setPassword(PasswordUtil.encode(userDto.getPassword()));
+        user.setTelegramToken(StringUtils.generateRandomString(128));
+        user.setTelegramAuthorized(false);
         user = userRep.save(user);
         serverLogService.logCreation(user);
 
@@ -121,6 +123,11 @@ public class UserServiceImpl implements UserService {
         user.setPushAllowed(userDto.isPushAllowed());
         user.setTelegramAllowed(userDto.isTelegramAllowed());
         user.setEmailAllowed(userDto.isEmailAllowed());
+
+        // можно снять флаг авторизации в телеграмме
+        if (user.getTelegramAuthorized() && !userDto.getTelegramAuthorized()) {
+            user.setTelegramAuthorized(userDto.getTelegramAuthorized());
+        }
 
         userRep.save(user);
         serverLogService.logUpdate(userBeforeChanges, user);

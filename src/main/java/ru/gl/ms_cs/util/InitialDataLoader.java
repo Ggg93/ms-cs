@@ -86,7 +86,10 @@ public class InitialDataLoader implements CommandLineRunner {
                     true,
                     false,
                     false,
-                    false
+                    false,
+                    false,
+                    StringUtils.generateRandomString(128),
+                    null
             );
 
             userRep.save(admin);

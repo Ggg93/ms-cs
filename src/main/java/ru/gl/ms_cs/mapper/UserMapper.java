@@ -27,7 +27,8 @@ public class UserMapper {
                 user.getRole().getName(),
                 user.isPushAllowed(),
                 user.isTelegramAllowed(),
-                user.isEmailAllowed()
+                user.isEmailAllowed(),
+                user.getTelegramAuthorized()
         );
     }
 
@@ -43,6 +44,9 @@ public class UserMapper {
                 user.isActive(),
                 user.isPushAllowed(),
                 user.isTelegramAllowed(),
-                user.isEmailAllowed());
+                user.isEmailAllowed(),
+                user.getTelegramAuthorized(),
+                "",
+                null);
     }
 }
