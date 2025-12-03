@@ -18,13 +18,16 @@ import ru.gl.ms_cs.service.ConfigService;
 import ru.gl.ms_cs.service.UserService;
 import ru.gl.ms_cs.util.TelegramUtils;
 
+import java.time.format.DateTimeFormatter;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 
 @Component
 public class TelegramBot extends TelegramLongPollingBot {
 
     private static final Logger log = LoggerFactory.getLogger(TelegramBot.class);
+    private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("dd LLL yyyy, HH:mm", new Locale("ru"));
     private String botName;
     private String botToken;
 
@@ -92,6 +95,7 @@ public class TelegramBot extends TelegramLongPollingBot {
         }
 
         if (text.equalsIgnoreCase("Проверить состояние") || text.equalsIgnoreCase("/status")) {
+
             List<AgentState> agentStates = adminService.getStateOfAgents();
 
             StringBuilder sb = new StringBuilder();
@@ -118,7 +122,7 @@ public class TelegramBot extends TelegramLongPollingBot {
 
                     if (hb.getLastConfigReceived() != null) {
                         sb.append("Последняя конфигурация получена: ")
-                                .append(hb.getLastConfigReceived()).append("\n");
+                                .append(hb.getLastConfigReceived().format(DATE_TIME_FORMATTER)).append("\n");
                     }
                 }
 
