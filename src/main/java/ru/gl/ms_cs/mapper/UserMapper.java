@@ -30,7 +30,9 @@ public class UserMapper {
                 user.isEmailAllowed(),
                 user.getTelegramAuthorized(),
                 null,
-                user.getTelegramChatId()
+                user.getTelegramChatId(),
+                null,
+                user.getPushTokenUpdatedAt()
         );
     }
 
@@ -49,6 +51,8 @@ public class UserMapper {
                 user.isEmailAllowed(),
                 user.getTelegramAuthorized(),
                 "",
+                null,
+                null,
                 null,
                 null);
     }

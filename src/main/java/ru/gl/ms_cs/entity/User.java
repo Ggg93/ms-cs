@@ -53,6 +53,12 @@ public class User {
     @Column(name = "telegram_token_expires_at")
     private LocalDateTime telegramTokenExpiresAt;
 
+    @Column(name = "push_token", length = 1024)
+    private String pushToken;
+
+    @Column(name = "push_token_updated_at")
+    private LocalDateTime pushTokenUpdatedAt;
+
     public User() {
     }
 
@@ -71,6 +77,8 @@ public class User {
         this.telegramToken = u.getTelegramToken();
         this.telegramChatId = u.getTelegramChatId();
         this.telegramTokenExpiresAt = u.getTelegramTokenExpiresAt();
+        this.pushToken = u.getPushToken();
+        this.pushTokenUpdatedAt = u.getPushTokenUpdatedAt();
     }
 
     public User(
@@ -87,7 +95,9 @@ public class User {
             Boolean telegramAuthorized,
             String telegramToken,
             Long telegramChatId,
-            LocalDateTime telegramTokenExpiresAt) {
+            LocalDateTime telegramTokenExpiresAt,
+            String pushToken,
+            LocalDateTime pushTokenUpdatedAt) {
         this.id = id;
         this.role = role;
         this.longName = longName;
@@ -102,6 +112,8 @@ public class User {
         this.telegramToken = telegramToken;
         this.telegramChatId = telegramChatId;
         this.telegramTokenExpiresAt = null;
+        this.pushToken = pushToken;
+        this.pushTokenUpdatedAt = pushTokenUpdatedAt;
     }
 
     public Long getId() {
@@ -214,6 +226,22 @@ public class User {
 
     public void setTelegramTokenExpiresAt(LocalDateTime telegramTokenExpiresAt) {
         this.telegramTokenExpiresAt = telegramTokenExpiresAt;
+    }
+
+    public String getPushToken() {
+        return pushToken;
+    }
+
+    public void setPushToken(String pushToken) {
+        this.pushToken = pushToken;
+    }
+
+    public LocalDateTime getPushTokenUpdatedAt() {
+        return pushTokenUpdatedAt;
+    }
+
+    public void setPushTokenUpdatedAt(LocalDateTime pushTokenUpdatedAt) {
+        this.pushTokenUpdatedAt = pushTokenUpdatedAt;
     }
 
     @Override

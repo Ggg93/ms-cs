@@ -1,5 +1,7 @@
 package ru.gl.ms_cs.dto.user;
 
+import java.time.LocalDateTime;
+
 public class UserDto {
     private Long id;
     private String login;
@@ -14,6 +16,8 @@ public class UserDto {
     private Boolean telegramAuthorized;
     private String telegramToken;
     private Long telegramChatId;
+    private String pushToken;
+    private LocalDateTime pushTokenUpdatedAt;
 
     public UserDto() {
     }
@@ -31,7 +35,9 @@ public class UserDto {
             Boolean emailAllowed,
             Boolean telegramAuthorized,
             String telegramToken,
-            Long telegramChatId) {
+            Long telegramChatId,
+            String pushToken,
+            LocalDateTime pushTokenUpdatedAt) {
         this.id = id;
         this.login = login;
         this.longName = longName;
@@ -45,6 +51,8 @@ public class UserDto {
         this.telegramAuthorized = telegramAuthorized;
         this.telegramToken = telegramToken;
         this.telegramChatId = telegramChatId;
+        this.pushToken = pushToken;
+        this.pushTokenUpdatedAt = pushTokenUpdatedAt;
     }
 
     public Long getId() {
@@ -149,5 +157,21 @@ public class UserDto {
 
     public void setTelegramChatId(Long telegramChatId) {
         this.telegramChatId = telegramChatId;
+    }
+
+    public String getPushToken() {
+        return pushToken;
+    }
+
+    public void setPushToken(String pushToken) {
+        this.pushToken = pushToken;
+    }
+
+    public LocalDateTime getPushTokenUpdatedAt() {
+        return pushTokenUpdatedAt;
+    }
+
+    public void setPushTokenUpdatedAt(LocalDateTime pushTokenUpdatedAt) {
+        this.pushTokenUpdatedAt = pushTokenUpdatedAt;
     }
 }
