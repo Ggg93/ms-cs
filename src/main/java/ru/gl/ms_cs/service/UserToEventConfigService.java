@@ -6,6 +6,7 @@ import ru.gl.ms_cs.entity.User;
 import ru.gl.ms_cs.enums.CommunicationChannelType;
 
 import java.util.List;
+import java.util.Set;
 
 public interface UserToEventConfigService {
 
@@ -18,4 +19,6 @@ public interface UserToEventConfigService {
     void cancelCommuncationChannel(Long userId, CommunicationChannelType communicationChannelType);
 
     List<User> findRecipientsByEventConfigId(Long eventConfigId);
+
+    Set<CommunicationChannelType> getAllowedByUserChannelsByEvent(Long eventId, Long userId);
 }

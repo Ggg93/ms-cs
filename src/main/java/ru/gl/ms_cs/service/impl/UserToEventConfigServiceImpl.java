@@ -3,6 +3,7 @@ package ru.gl.ms_cs.service.impl;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import ru.gl.ms_cs.dto.user.UserToEventConfigDto;
 import ru.gl.ms_cs.dto.user.UserToEventConfigFlagsBoxDto;
 import ru.gl.ms_cs.entity.Event;
@@ -201,6 +202,32 @@ public class UserToEventConfigServiceImpl implements UserToEventConfigService {
 
         users.addAll(userRep.findAllByIdIn(ids));
         return users;
+    }
+
+    @Transactional
+    @Override
+    public Set<CommunicationChannelType> getAllowedByUserChannelsByEvent(Long eventId, Long userId) {
+        Event event = eventRep.findById(eventId)
+                .orElseThrow(() -> new RecordNotFoundException("Событие не найдено"));
+        EventType eventType = event.getType();
+        EventConfig eventConfig = eventConfigRep.findByType(eventType).orElseThrow(() -> new RecordNotFoundException("Тип события не найден"));
+
+        UserToEventConfig rules = rep
+                .findByUser_IdAndEventConfig_Id(userId, eventConfig.getId())
+                .orElseThrow(() -> new RecordNotFoundException("Привязки не найдены"));
+
+        Set<CommunicationChannelType> allowedChannels = new HashSet<>();
+        if (rules.getEmailAllowed()) {
+            allowedChannels.add(CommunicationChannelType.EMAIL);
+        }
+        if (rules.getPushAllowed()) {
+            allowedChannels.add(CommunicationChannelType.PUSH);
+        }
+        if (rules.getTelegramAllowed()) {
+            allowedChannels.add(CommunicationChannelType.TELEGRAM);
+        }
+
+        return allowedChannels;
     }
 
     private boolean validateInput(UserToEventConfigFlagsBoxDto flagsBox) {

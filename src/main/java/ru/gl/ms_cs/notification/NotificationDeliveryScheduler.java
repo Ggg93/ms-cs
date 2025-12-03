@@ -9,8 +9,10 @@ import ru.gl.ms_cs.entity.User;
 import ru.gl.ms_cs.enums.CommunicationChannelType;
 import ru.gl.ms_cs.service.NotificationDeliveryLogService;
 import ru.gl.ms_cs.service.UserService;
+import ru.gl.ms_cs.service.UserToEventConfigService;
 import ru.gl.ms_cs.util.DeliveryBox;
 
+import java.util.Set;
 import java.util.concurrent.BlockingDeque;
 import java.util.concurrent.LinkedBlockingDeque;
 
@@ -21,10 +23,15 @@ public class NotificationDeliveryScheduler {
     private final BlockingDeque<DeliveryBox> queue = new LinkedBlockingDeque<>();
     private final UserService userService;
     private final NotificationDeliveryLogService deliveryService;
+    private final UserToEventConfigService userToEventConfigService;
 
-    public NotificationDeliveryScheduler(UserService userService, NotificationDeliveryLogService deliveryService) {
+    public NotificationDeliveryScheduler(
+            UserService userService,
+            NotificationDeliveryLogService deliveryService,
+            UserToEventConfigService userToEventConfigService) {
         this.userService = userService;
         this.deliveryService = deliveryService;
+        this.userToEventConfigService = userToEventConfigService;
     }
 
     @Scheduled(
@@ -38,7 +45,11 @@ public class NotificationDeliveryScheduler {
         if (deliveryBox == null) return;
 
         for (User user : deliveryBox.getUsers()) {
-            for (CommunicationChannelType channel : userService.getAllowedChannels(user)) {
+
+            Set<CommunicationChannelType> allowedByUserChannelsByEvent = userToEventConfigService
+                    .getAllowedByUserChannelsByEvent(deliveryBox.getEvent().getId(), user.getId());
+
+            for (CommunicationChannelType channel : allowedByUserChannelsByEvent) {
                 deliveryService.createNotificationDeliveryTask(deliveryBox.getEvent(), user, channel);
             }
         }

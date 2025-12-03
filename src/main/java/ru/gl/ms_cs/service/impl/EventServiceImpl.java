@@ -109,17 +109,19 @@ public class EventServiceImpl implements EventService {
         Event event = eventMapper.toEntity(eventDto);
         eventRep.save(event);
         serverLogService.logCreation(event);
-        log.info("Зарегистрировано событие: сервер={}, тип={}", server.getName(), event.getType());
+        log.info("Зарегистрировано событие: N={}, сервер={}, тип={}", event.getId(), server.getName(), event.getType());
 
         // определяем подписчиков события и ставим событие в очередь на отправку уведомлений
         List<User> users = userToEventConfigService.findRecipientsByEventConfigId(event.getId());
 
         // если никто не подписан на этот тип событий, то сразу помечаем, что отправки уведомлений завершены (их не будет)
         if (users.isEmpty()) {
+            log.info("У события N{} отсутствуют подписчики.", event.getId());
             event.setSent(true);
             eventRep.save(event);
+        } else {
+            notificationScheduler.submit(new DeliveryBox(event, users));
         }
-        notificationScheduler.submit(new DeliveryBox(event, users));
 
         return event;
     }
