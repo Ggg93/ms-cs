@@ -28,7 +28,9 @@ public class UserMapper {
                 user.isPushAllowed(),
                 user.isTelegramAllowed(),
                 user.isEmailAllowed(),
-                user.getTelegramAuthorized()
+                user.getTelegramAuthorized(),
+                null,
+                user.getTelegramChatId()
         );
     }
 

@@ -29,7 +29,9 @@ public class UserDto {
             Boolean pushAllowed,
             Boolean telegramAllowed,
             Boolean emailAllowed,
-            Boolean telegramAuthorized) {
+            Boolean telegramAuthorized,
+            String telegramToken,
+            Long telegramChatId) {
         this.id = id;
         this.login = login;
         this.longName = longName;
@@ -41,6 +43,8 @@ public class UserDto {
         this.telegramAllowed = telegramAllowed;
         this.emailAllowed = emailAllowed;
         this.telegramAuthorized = telegramAuthorized;
+        this.telegramToken = telegramToken;
+        this.telegramChatId = telegramChatId;
     }
 
     public Long getId() {
