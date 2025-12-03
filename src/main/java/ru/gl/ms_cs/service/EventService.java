@@ -21,4 +21,6 @@ public interface EventService {
     Event createEvent(EventDto eventDto);
 
     void markEventDeliveryCompleted(Long eventId);
+
+    EventDto getEventById(Long id);
 }

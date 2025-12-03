@@ -5,6 +5,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import ru.gl.ms_cs.dto.user.RegisterPushTokenRequest;
 import ru.gl.ms_cs.dto.user.UserDto;
 import ru.gl.ms_cs.service.UserService;
 
@@ -63,5 +64,12 @@ public class UserController {
         log.info("createInviteToken: userId={}", id);
         String inviteToken = userService.generateInviteToken(id);
         return ResponseEntity.ok(Map.of("token", inviteToken));
+    }
+
+    @PostMapping("/registerPushToken")
+    public ResponseEntity<Void> registerPushToken(@RequestBody RegisterPushTokenRequest request) {
+        log.info("registerPushToken: userId={}, token={}", request.getUserId(), request.getFcmToken());
+        userService.registerPushToken(request);
+        return ResponseEntity.noContent().build();
     }
 }

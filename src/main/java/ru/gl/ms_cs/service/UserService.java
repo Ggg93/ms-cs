@@ -1,5 +1,6 @@
 package ru.gl.ms_cs.service;
 
+import ru.gl.ms_cs.dto.user.RegisterPushTokenRequest;
 import ru.gl.ms_cs.dto.user.UserDto;
 import ru.gl.ms_cs.entity.User;
 import ru.gl.ms_cs.enums.CommunicationChannelType;
@@ -25,4 +26,6 @@ public interface UserService {
     UserDto findByTelegramChatId(Long chatId);
 
     boolean checkInvitationToken(Long chatId, String login, String token);
+
+    void registerPushToken(RegisterPushTokenRequest request);
 }

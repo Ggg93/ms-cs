@@ -140,4 +140,18 @@ public class EventServiceImpl implements EventService {
             log.info("Событие N{} помечено как завершившее процедуру отправок", eventId);
         }
     }
+
+    @Transactional(readOnly = true)
+    @Override
+    public EventDto getEventById(Long id) {
+
+        Event event = eventRep
+                .findById(id)
+                .orElseThrow(() -> new RecordNotFoundException("Событие не найдено"));
+
+        EventDto eventDto = eventMapper.toDto(event);
+
+        log.info("Событие N{} успешно найдено", id);
+        return eventDto;
+    }
 }

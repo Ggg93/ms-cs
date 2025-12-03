@@ -4,10 +4,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+import ru.gl.ms_cs.dto.action.ActionDto;
 import ru.gl.ms_cs.dto.event.EventDto;
 import ru.gl.ms_cs.dto.event.EventTypeDto;
 import ru.gl.ms_cs.enums.EventSortType;
@@ -24,6 +22,13 @@ public class EventController {
 
     public EventController(EventService eventService) {
         this.eventService = eventService;
+    }
+
+    @GetMapping("/getEvent/{id}")
+    public ResponseEntity<EventDto> getEvent(@PathVariable Long id) {
+        log.info("getEvent: id={}", id);
+        EventDto event = eventService.getEventById(id);
+        return ResponseEntity.ok(event);
     }
 
     @GetMapping("/getAll")

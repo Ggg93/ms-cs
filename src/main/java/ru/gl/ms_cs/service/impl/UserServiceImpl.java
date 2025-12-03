@@ -5,6 +5,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import ru.gl.ms_cs.dto.user.RegisterPushTokenRequest;
 import ru.gl.ms_cs.dto.user.UserDto;
 import ru.gl.ms_cs.entity.Role;
 import ru.gl.ms_cs.entity.User;
@@ -221,6 +222,27 @@ public class UserServiceImpl implements UserService {
                 login,
                 isAuthorized ? "выполнена успешно" : "неудачна");
         return isAuthorized;
+    }
+
+    @Transactional
+    @Override
+    public void registerPushToken(RegisterPushTokenRequest request) {
+        if (request.getUserId() == null || request.getFcmToken() == null) {
+            throw new BadRequestException("Ошибка: некорректный формат запроса");
+        }
+
+        User user = userRep
+                .findById(request.getUserId())
+                .orElseThrow(() -> new RecordNotFoundException("Пользователь не найден"));
+
+        User userBeforeChanges = new User(user);
+
+        user.setPushToken(request.getFcmToken());
+        user.setPushTokenUpdatedAt(LocalDateTime.now());
+
+        userRep.save(user);
+        serverLogService.logUpdate(userBeforeChanges, user);
+        log.info("Для пользователя N{} успешно присвоен новый FCM-токен", request.getUserId());
     }
 
     private void validateUser(UserDto user) {
