@@ -45,6 +45,8 @@ public class PushSender implements ChannelSender {
         Map<String, String> data = new HashMap<>();
         data.put("eventId", String.valueOf(event.getId()));
         data.put("screen", "event");
+        data.put("title", String.format("Новое событие: %s, %s", event.getServerName(), appName));
+        data.put("body", "Тип: " + event.getType().getDescription());
 
         // собираем конфигурацию для Android
         AndroidNotification androidNotification = AndroidNotification.builder()
@@ -79,10 +81,10 @@ public class PushSender implements ChannelSender {
         // собираем само сообщение
         Message message = Message.builder()
                 .setToken(fcmToken)
-                .setNotification(notification)
+//                .setNotification(notification) // нафиг, с flutter как-то криво работает
                 .putAllData(data)
-                .setAndroidConfig(androidConfig)
-                .setApnsConfig(apnsConfig)
+//                .setAndroidConfig(androidConfig) если убираю Notification, то и конфиги не нужны
+//                .setApnsConfig(apnsConfig) если убираю Notification, то и конфиги не нужны
                 .build();
 
         try {
