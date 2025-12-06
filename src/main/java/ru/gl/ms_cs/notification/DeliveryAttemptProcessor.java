@@ -61,6 +61,7 @@ public class DeliveryAttemptProcessor {
 
         EventDto event = eventMapper.toDto(deliveryLog.getEvent());
         UserDto user = userMapper.toDto(deliveryLog.getUser(), false);
+        user.setPushToken(deliveryLog.getUser().getPushToken());
 
         boolean sentSuccessfull = sender.send(event, user);
 
