@@ -1,5 +1,7 @@
 package ru.gl.ms_cs.service.impl;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,6 +23,7 @@ import java.util.UUID;
 @Service
 public class AuthServiceImpl implements AuthService {
 
+    private static final Logger log = LoggerFactory.getLogger(AuthServiceImpl.class);
     private final UserRep userRep;
     private final SessionRep sessionRep;
     private final ConfigService configService;
@@ -60,6 +63,7 @@ public class AuthServiceImpl implements AuthService {
 
         sessionRep.save(session);
         serverLogService.logCreation(session);
+        log.info("Пользователь {} N{} успешно авторизован", user.getLogin(), user.getId());
         return new LoginResponseDto(session.getUuid(), user.getId(), null);
     }
 
