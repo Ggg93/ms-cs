@@ -88,7 +88,7 @@ public class EventServiceImpl implements EventService {
     @Transactional(readOnly = true)
     @Override
     public Page<EventDto> getEventsPaged(int page, int size, EventSortType sortType) {
-        securityService.ensureAdmin();
+//        securityService.ensureAdmin();
 
         Sort sort = switch (sortType) {
             case ID_ASC -> Sort.by("id").ascending();
