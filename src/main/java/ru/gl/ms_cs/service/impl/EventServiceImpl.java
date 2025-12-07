@@ -6,7 +6,9 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import ru.gl.ms_cs.dto.auth.LoginRequestDto;
 import ru.gl.ms_cs.dto.event.EventDto;
 import ru.gl.ms_cs.dto.event.EventTypeDto;
 import ru.gl.ms_cs.entity.Event;
@@ -26,6 +28,7 @@ import ru.gl.ms_cs.service.ServerLogService;
 import ru.gl.ms_cs.service.UserToEventConfigService;
 import ru.gl.ms_cs.util.DeliveryBox;
 
+import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
@@ -102,14 +105,20 @@ public class EventServiceImpl implements EventService {
     public Event createEvent(EventDto eventDto) {
         if (eventDto == null) throw new BadRequestException("Ошибка: отсутствует событие");
 
-        Server server = serverRep
-                .findById(eventDto.getServerId())
-                .orElseThrow(() -> new RecordNotFoundException("Сервер не найден"));
+        Server server = null;
+        if (eventDto.getServerId() != null) {
+            server = serverRep
+                    .findById(eventDto.getServerId())
+                    .orElseThrow(() -> new RecordNotFoundException("Сервер не найден"));
+        }
 
         Event event = eventMapper.toEntity(eventDto);
         eventRep.save(event);
         serverLogService.logCreation(event);
-        log.info("Зарегистрировано событие: N={}, сервер={}, тип={}", event.getId(), server.getName(), event.getType());
+        log.info("Зарегистрировано событие: N={}, сервер={}, тип={}",
+                event.getId(),
+                server != null ? server.getName() : "ЦС-ПУ",
+                event.getType());
 
         // определяем подписчиков события и ставим событие в очередь на отправку уведомлений
         List<User> users = userToEventConfigService.findRecipientsByEventConfigId(event.getId());
@@ -153,5 +162,32 @@ public class EventServiceImpl implements EventService {
 
         log.info("Событие N{} успешно найдено", id);
         return eventDto;
+    }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    @Override
+    public void createAuthorizationEvent(LoginRequestDto request, boolean successful) {
+        EventDto eventDto = new EventDto();
+        eventDto.setServerId(null);
+        eventDto.setServerName("ЦС-ПУ");
+        eventDto.setCreated(LocalDateTime.now());
+
+        String note = (successful
+                ? "Успешная авторизация "
+                : "Неудачная попытка авторизации ")
+                + " на ЦС. Логин: " + request.getLogin();
+
+        eventDto.setNote(note);
+        eventDto.setSent(false);
+
+        EventType eventType = successful
+                ? EventType.AUTH_SUCCESS
+                : EventType.AUTH_FAILED;
+
+        EventTypeDto eventTypeDto = new EventTypeDto(eventType.name(), eventType.getDescription());
+        eventDto.setType(eventTypeDto);
+
+        // создаем Event, сгружаем его планировщикам
+        createEvent(eventDto);
     }
 }

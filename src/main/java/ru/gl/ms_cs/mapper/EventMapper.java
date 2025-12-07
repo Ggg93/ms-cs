@@ -29,8 +29,8 @@ public class EventMapper {
         return new EventDto(
                 e.getId(),
                 new EventTypeDto(e.getType().name(), e.getType().getDescription()),
-                e.getServer().getId(),
-                e.getServer().getName(),
+                e.getServer() != null ? e.getServer().getId() : null,
+                e.getServer() != null ? e.getServer().getName() : "",
                 e.getCreated(),
                 e.isSent(),
                 e.getApp() != null ? e.getApp().getCode() : "",
@@ -41,9 +41,12 @@ public class EventMapper {
 
     public Event toEntity(EventDto eventDto) {
 
-        Server server = serverRep
-                .findById(eventDto.getServerId())
-                .orElseThrow(() -> new RecordNotFoundException("Сервер не найден"));
+        Server server = null;
+        if (eventDto.getServerId() != null) {
+            server = serverRep
+                    .findById(eventDto.getServerId())
+                    .orElseThrow(() -> new RecordNotFoundException("Сервер не найден"));
+        }
 
         App app = null;
         if (!StringUtils.isNullOrEmpty(eventDto.getAppCode())) {

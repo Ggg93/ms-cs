@@ -21,7 +21,9 @@ public enum EventType {
     AGENT_DISCONNECTED("ЦС: отсутствует связь с агентом", 0, 0),
     AGENT_BAD_HEALTH("ЦС: агент не выполняет работу", 0, 0),
     AGENT_OLD_VERSION("ЦС: версия агента устарела", 0, 0),
-    TASK_FAILED("ЦС: не удалось выполнить задачу", 0, 0);
+    TASK_FAILED("ЦС: не удалось выполнить задачу", 0, 0),
+    AUTH_FAILED("ЦС-ПУ: неудачная попытка авторизации", 0, 0),
+    AUTH_SUCCESS("ЦС-ПУ: успешная авторизация", 0, 0);
 
     private final String description;
     private final Integer frequency;

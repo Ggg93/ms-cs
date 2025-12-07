@@ -63,12 +63,12 @@ public class DeliveryAttemptProcessor {
         UserDto user = userMapper.toDto(deliveryLog.getUser(), false);
         user.setPushToken(deliveryLog.getUser().getPushToken());
 
-        boolean sentSuccessfull = sender.send(event, user);
+        boolean sentSuccessful = sender.send(event, user);
 
         deliveryLog.setLastAttemptAt(LocalDateTime.now());
         deliveryLog.setAttemptCount(deliveryLog.getAttemptCount() + 1);
 
-        if (sentSuccessfull) {
+        if (sentSuccessful) {
             deliveryLog.setDeliveryStatus(NotificationDeliveryStatus.SENT);
         } else if (deliveryLog.getAttemptCount() >= maxAttempts) {
             deliveryLog.setDeliveryStatus(NotificationDeliveryStatus.FAILED);

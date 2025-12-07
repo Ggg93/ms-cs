@@ -27,7 +27,11 @@ public class NotificationDeliveryLogServiceImpl implements NotificationDeliveryL
     private final NotificationDeliveryLogMapper notificationDeliveryLogMapper;
     private final ServerLogService serverLogService;
 
-    public NotificationDeliveryLogServiceImpl(EventRep eventRep, NotificationDeliveryLogRep notificationDeliveryLogRep, NotificationDeliveryLogMapper notificationDeliveryLogMapper, ServerLogService serverLogService) {
+    public NotificationDeliveryLogServiceImpl(
+            EventRep eventRep,
+            NotificationDeliveryLogRep notificationDeliveryLogRep,
+            NotificationDeliveryLogMapper notificationDeliveryLogMapper,
+            ServerLogService serverLogService) {
         this.eventRep = eventRep;
         this.notificationDeliveryLogRep = notificationDeliveryLogRep;
         this.notificationDeliveryLogMapper = notificationDeliveryLogMapper;

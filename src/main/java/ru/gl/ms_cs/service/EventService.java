@@ -1,6 +1,7 @@
 package ru.gl.ms_cs.service;
 
 import org.springframework.data.domain.Page;
+import ru.gl.ms_cs.dto.auth.LoginRequestDto;
 import ru.gl.ms_cs.dto.event.EventDto;
 import ru.gl.ms_cs.dto.event.EventTypeDto;
 import ru.gl.ms_cs.entity.Event;
@@ -23,4 +24,6 @@ public interface EventService {
     void markEventDeliveryCompleted(Long eventId);
 
     EventDto getEventById(Long id);
+
+    void createAuthorizationEvent(LoginRequestDto request, boolean successful);
 }

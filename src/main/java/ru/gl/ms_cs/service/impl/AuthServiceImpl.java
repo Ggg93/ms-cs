@@ -14,6 +14,7 @@ import ru.gl.ms_cs.repository.SessionRep;
 import ru.gl.ms_cs.repository.UserRep;
 import ru.gl.ms_cs.service.AuthService;
 import ru.gl.ms_cs.service.ConfigService;
+import ru.gl.ms_cs.service.EventService;
 import ru.gl.ms_cs.util.PasswordUtil;
 
 import java.time.LocalDateTime;
@@ -27,16 +28,19 @@ public class AuthServiceImpl implements AuthService {
     private final UserRep userRep;
     private final SessionRep sessionRep;
     private final ConfigService configService;
+    private final EventService eventService;
     private final ServerLogServiceImpl serverLogService;
 
     @Autowired
     public AuthServiceImpl(UserRep userRep,
                            SessionRep sessionRep,
                            ConfigService configService,
+                           EventService eventService,
                            ServerLogServiceImpl serverLogService) {
         this.userRep = userRep;
         this.sessionRep = sessionRep;
         this.configService = configService;
+        this.eventService = eventService;
         this.serverLogService = serverLogService;
     }
 
@@ -44,10 +48,14 @@ public class AuthServiceImpl implements AuthService {
     @Override
     public LoginResponseDto login(LoginRequestDto request) {
         Optional<User> userOpt = userRep.findByLogin(request.getLogin());
-        if (userOpt.isEmpty()) throw new RuntimeException("Пользователь не найден");
+        if (userOpt.isEmpty()) {
+            eventService.createAuthorizationEvent(request, false);
+            throw new RuntimeException("Пользователь не найден");
+        }
 
         User user = userOpt.get();
         if (!PasswordUtil.matches(request.getPassword(), user.getPassword())) {
+            eventService.createAuthorizationEvent(request, false);
             throw new RuntimeException("Неверные логин или пароль");
         }
 
@@ -63,6 +71,8 @@ public class AuthServiceImpl implements AuthService {
 
         sessionRep.save(session);
         serverLogService.logCreation(session);
+        eventService.createAuthorizationEvent(request, true);
+
         log.info("Пользователь {} N{} успешно авторизован", user.getLogin(), user.getId());
         return new LoginResponseDto(session.getUuid(), user.getId(), null);
     }

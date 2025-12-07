@@ -18,7 +18,7 @@ public class Event {
     private EventType type;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "server_id", nullable = false)
+    @JoinColumn(name = "server_id")
     private Server server;
 
     @Column(name = "created_at", nullable = false)
@@ -130,7 +130,6 @@ public class Event {
         return "Event{" +
                 "id=" + id +
                 ", type=" + type +
-                ", server=" + server +
                 ", created=" + created +
                 ", sent=" + sent +
                 '}';
