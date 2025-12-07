@@ -39,7 +39,7 @@ public class CustomerServiceImpl implements CustomerService {
     @Transactional(readOnly = true)
     @Override
     public List<CustomerDto> getCustomers() {
-        securityService.ensureAdmin();
+//        securityService.ensureAdmin();
 
         return customerRep.findAll().stream()
                 .sorted(Comparator.comparing(Customer::getId))
@@ -50,7 +50,7 @@ public class CustomerServiceImpl implements CustomerService {
     @Transactional(readOnly = true)
     @Override
     public CustomerDto getCustomer(Long id) {
-        securityService.ensureAdmin();
+//        securityService.ensureAdmin();
 
         Customer customer = customerRep.findById(id).orElseThrow(() -> new RecordNotFoundException("Клиент не найден"));
         return customerMapper.toDto(customer);

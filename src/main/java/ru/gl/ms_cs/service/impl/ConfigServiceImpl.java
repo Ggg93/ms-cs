@@ -64,7 +64,7 @@ public class ConfigServiceImpl implements ConfigService {
     @Transactional(readOnly = true)
     @Override
     public ConfigDto getConfig(Long id) {
-        securityService.ensureAdmin();
+//        securityService.ensureAdmin();
 
         Config config = configRep
                 .findById(id)
@@ -76,7 +76,7 @@ public class ConfigServiceImpl implements ConfigService {
     @Transactional(readOnly = true)
     @Override
     public List<ConfigDto> getConfigs() {
-        securityService.ensureAdmin();
+//        securityService.ensureAdmin();
 
         return configRep.findAll()
                 .stream()
@@ -89,6 +89,7 @@ public class ConfigServiceImpl implements ConfigService {
     @Override
     public void update(ConfigDto configDto) {
         securityService.ensureAdmin();
+
         validate(configDto);
 
         Config config = configRep

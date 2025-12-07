@@ -26,7 +26,7 @@ public class RoleServiceImpl implements RoleService {
     @Transactional(readOnly = true)
     @Override
     public List<RoleDto> getRoles() {
-        securityService.ensureAdmin();
+//        securityService.ensureAdmin();
 
         return roleRep.findAll().stream()
                 .map(roleMapper::toDto)

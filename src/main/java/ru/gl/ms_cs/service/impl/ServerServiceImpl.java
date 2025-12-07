@@ -51,7 +51,8 @@ public class ServerServiceImpl implements ServerService {
     @Transactional(readOnly = true)
     @Override
     public List<ServerDto> getServers() {
-        securityService.ensureAdmin();
+//        securityService.ensureAdmin();
+
         return serverRep.findAll()
                 .stream()
                 .sorted(Comparator.comparing(Server::getId))
@@ -62,7 +63,7 @@ public class ServerServiceImpl implements ServerService {
     @Transactional(readOnly = true)
     @Override
     public ServerDto getServer(Long id) {
-        securityService.ensureAdmin();
+//        securityService.ensureAdmin();
 
         Server server = serverRep.findById(id).orElseThrow(() -> new RecordNotFoundException("Сервер не найден"));
         return serverMapper.toDto(server);

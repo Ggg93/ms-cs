@@ -58,7 +58,8 @@ public class UserServiceImpl implements UserService {
     @Transactional(readOnly = true)
     @Override
     public List<UserDto> getUsers() {
-        securityService.ensureAdmin();
+//        securityService.ensureAdmin();
+
         return userRep.findAll()
                 .stream()
                 .sorted(Comparator.comparing(User::getId))
@@ -69,7 +70,7 @@ public class UserServiceImpl implements UserService {
     @Transactional
     @Override
     public UserDto getUser(Long id) {
-        securityService.ensureAdmin();
+//        securityService.ensureAdmin();
 
         User user = userRep.findById(id).orElseThrow(() -> new RecordNotFoundException("Пользователь не найден"));
         return userMapper.toDto(user, false);
@@ -79,6 +80,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public Long createUser(UserDto userDto) {
         securityService.ensureAdmin();
+
         validateUser(userDto);
 
         if (userRep.existsByLogin(userDto.getLogin())) {
@@ -103,6 +105,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public void updateUser(UserDto userDto) {
         securityService.ensureAdmin();
+
         validateUser(userDto);
 
         if (userRep.existsByLoginAndIdNot(userDto.getLogin(), userDto.getId())) {
