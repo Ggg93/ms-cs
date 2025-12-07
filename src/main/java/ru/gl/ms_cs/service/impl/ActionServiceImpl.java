@@ -43,7 +43,7 @@ public class ActionServiceImpl implements ActionService {
     @Transactional(readOnly = true)
     @Override
     public List<ActionDto> getAll() {
-        securityService.ensureAdmin();
+//        securityService.ensureAdmin();
 
         return actionRep.findAll()
                 .stream()
@@ -55,7 +55,7 @@ public class ActionServiceImpl implements ActionService {
     @Transactional(readOnly = true)
     @Override
     public ActionDto get(Long id) {
-        securityService.ensureAdmin();
+//        securityService.ensureAdmin();
 
         Action action = actionRep.findById(id).orElseThrow(() -> new RecordNotFoundException("Действие не найдено"));
         return actionMapper.toDto(action);

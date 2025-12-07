@@ -19,6 +19,7 @@ import ru.gl.ms_cs.repository.AppDirRep;
 import ru.gl.ms_cs.repository.AppEndpointRep;
 import ru.gl.ms_cs.repository.AppRep;
 import ru.gl.ms_cs.service.AppService;
+import ru.gl.ms_cs.service.SecurityService;
 import ru.gl.ms_cs.service.ServerLogService;
 import ru.gl.ms_cs.util.StringUtils;
 
@@ -30,6 +31,7 @@ import java.util.UUID;
 @Service
 public class AppServiceImpl implements AppService {
 
+    private final SecurityService securityService;
     private final AppRep appRep;
     private final AppDirRep appDirRep;
     private final AppEndpointRep appEndpointRep;
@@ -39,6 +41,7 @@ public class AppServiceImpl implements AppService {
     private final ServerLogService logService;
 
     public AppServiceImpl(
+            SecurityService securityService,
             AppRep appRep,
             AppDirRep appDirRep,
             AppEndpointRep appEndpointRep,
@@ -46,6 +49,7 @@ public class AppServiceImpl implements AppService {
             AppDirMapper appDirMapper,
             AppEndpointMapper appEndpointMapper,
             ServerLogService logService) {
+        this.securityService = securityService;
         this.appRep = appRep;
         this.appDirRep = appDirRep;
         this.appEndpointRep = appEndpointRep;
@@ -72,7 +76,9 @@ public class AppServiceImpl implements AppService {
 
     @Override
     public Long createApp(AppDto appDto) {
+        securityService.ensureAdmin();
         validateApp(appDto);
+
         appDto.setCode(UUID.randomUUID().toString());
 
         App app = appMapper.toEntity(appDto);
@@ -85,6 +91,7 @@ public class AppServiceImpl implements AppService {
 
     @Override
     public void updateApp(AppDto appDto) {
+        securityService.ensureAdmin();
         validateApp(appDto);
 
         App app = appRep
@@ -105,6 +112,8 @@ public class AppServiceImpl implements AppService {
 
     @Override
     public void deleteApp(Long appId) {
+        securityService.ensureAdmin();
+
         App app = appRep
                 .findById(appId)
                 .orElseThrow(() -> new RecordNotFoundException("Не найден объект"));
@@ -115,6 +124,7 @@ public class AppServiceImpl implements AppService {
 
     @Override
     public Long createAppDir(AppDirDto appDirDto) {
+        securityService.ensureAdmin();
         validateAppDir(appDirDto);
 
         AppDir appDir = appDirMapper.toEntity(appDirDto);
@@ -127,6 +137,7 @@ public class AppServiceImpl implements AppService {
 
     @Override
     public void updateAppDir(AppDirDto appDirDto) {
+        securityService.ensureAdmin();
         validateAppDir(appDirDto);
 
         AppDir appDirBeforeChanges = appDirRep
@@ -140,6 +151,8 @@ public class AppServiceImpl implements AppService {
 
     @Override
     public void deleteAppDir(Long appDirId) {
+        securityService.ensureAdmin();
+
         AppDir appDir = appDirRep
                 .findById(appDirId)
                 .orElseThrow(() -> new RecordNotFoundException("Не найден объект"));
@@ -150,6 +163,7 @@ public class AppServiceImpl implements AppService {
 
     @Override
     public Long createAppEndpoint(AppEndpointDto appEndpointDto) {
+        securityService.ensureAdmin();
         validateAppEndpoint(appEndpointDto);
 
         AppEndpoint appEndpoint = appEndpointMapper.toEntity(appEndpointDto);
@@ -162,6 +176,7 @@ public class AppServiceImpl implements AppService {
 
     @Override
     public void updateAppEndpoint(AppEndpointDto appEndpointDto) {
+        securityService.ensureAdmin();
         validateAppEndpoint(appEndpointDto);
 
         AppEndpoint appEndpointBeforeChanges = appEndpointRep
@@ -175,6 +190,8 @@ public class AppServiceImpl implements AppService {
 
     @Override
     public void deleteAppEndpoint(Long appEndpointId) {
+        securityService.ensureAdmin();
+
         AppEndpoint appEndpoint = appEndpointRep
                 .findById(appEndpointId)
                 .orElseThrow(() -> new RecordNotFoundException("Не найден объект"));

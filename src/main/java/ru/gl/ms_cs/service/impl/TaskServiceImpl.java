@@ -14,6 +14,7 @@ import ru.gl.ms_cs.exception.ForbiddenException;
 import ru.gl.ms_cs.exception.RecordNotFoundException;
 import ru.gl.ms_cs.mapper.TaskMapper;
 import ru.gl.ms_cs.repository.TaskRep;
+import ru.gl.ms_cs.service.SecurityService;
 import ru.gl.ms_cs.service.ServerLogService;
 import ru.gl.ms_cs.service.TaskService;
 
@@ -26,11 +27,16 @@ import java.util.List;
 public class TaskServiceImpl implements TaskService {
 
     private static final Logger log = LoggerFactory.getLogger(TaskServiceImpl.class);
+    private final SecurityService securityService;
     private final TaskRep taskRep;
     private final TaskMapper taskMapper;
     private final ServerLogService serverLogService;
 
-    public TaskServiceImpl(TaskRep taskRep, TaskMapper taskMapper, ServerLogService serverLogService) {
+    public TaskServiceImpl(SecurityService securityService,
+                           TaskRep taskRep,
+                           TaskMapper taskMapper,
+                           ServerLogService serverLogService) {
+        this.securityService = securityService;
         this.taskRep = taskRep;
         this.taskMapper = taskMapper;
         this.serverLogService = serverLogService;
@@ -55,7 +61,9 @@ public class TaskServiceImpl implements TaskService {
     @Transactional
     @Override
     public Long create(TaskDto taskDto) {
+        securityService.ensureAdmin();
         validateTaskDto(taskDto);
+
         Task task = taskMapper.toEntity(taskDto);
         task.setStatus(TaskStatus.CREATED);
         task.setCreated(LocalDateTime.now());
@@ -68,6 +76,8 @@ public class TaskServiceImpl implements TaskService {
     @Transactional
     @Override
     public void delete(Long id) {
+        securityService.ensureAdmin();
+
         Task task = taskRep.findById(id).orElseThrow(() -> new RecordNotFoundException("Задача не найдена"));
         if (task.getStatus() != TaskStatus.CREATED) {
             throw new ForbiddenException("Задача может быть удалена только до начала выполнения");

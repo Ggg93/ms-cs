@@ -34,7 +34,7 @@ public class EventConfigServiceImpl implements EventConfigService {
     @Transactional(readOnly = true)
     @Override
     public List<EventConfigDto> getAll() {
-        securityService.ensureAdmin();
+//        securityService.ensureAdmin();
 
         return eventConfigRep.findAll()
                 .stream()

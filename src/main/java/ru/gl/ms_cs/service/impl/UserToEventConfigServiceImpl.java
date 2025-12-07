@@ -73,7 +73,6 @@ public class UserToEventConfigServiceImpl implements UserToEventConfigService {
 
     @Override
     public void updateFlags(List<UserToEventConfigFlagsBoxDto> flagsBoxes) {
-
         securityService.ensureAdmin();
 
         if (flagsBoxes.isEmpty()) {

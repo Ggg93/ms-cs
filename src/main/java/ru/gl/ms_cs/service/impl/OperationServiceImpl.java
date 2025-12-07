@@ -130,7 +130,7 @@ public class OperationServiceImpl implements OperationService {
             int size,
             OperationSortType sortType,
             OperationFilterType filterType) {
-        securityService.ensureAdmin();
+//        securityService.ensureAdmin();
 
         Sort sort = switch (sortType) {
             case ID_ASC -> Sort.by("id").ascending();

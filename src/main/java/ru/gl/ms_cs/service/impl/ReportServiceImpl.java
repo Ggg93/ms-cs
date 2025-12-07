@@ -17,6 +17,7 @@ import ru.gl.ms_cs.mapper.ReportMapper;
 import ru.gl.ms_cs.report.ReportUtils;
 import ru.gl.ms_cs.repository.ReportRep;
 import ru.gl.ms_cs.service.ReportService;
+import ru.gl.ms_cs.service.SecurityService;
 import ru.gl.ms_cs.service.ServerLogService;
 import ru.gl.ms_cs.service.report.builder.ReportBuilder;
 import ru.gl.ms_cs.util.StringUtils;
@@ -27,12 +28,18 @@ import java.util.*;
 public class ReportServiceImpl implements ReportService {
 
     private static final Logger log = LoggerFactory.getLogger(ReportServiceImpl.class);
+    private final SecurityService securityService;
     private final ReportRep reportRep;
     private final ReportMapper reportMapper;
     private final ReportUtils reportUtils;
     private final ServerLogService serverLogService;
 
-    public ReportServiceImpl(ReportRep reportRep, ReportMapper reportMapper, ReportUtils reportUtils, ServerLogService serverLogService) {
+    public ReportServiceImpl(SecurityService securityService,
+                             ReportRep reportRep,
+                             ReportMapper reportMapper,
+                             ReportUtils reportUtils,
+                             ServerLogService serverLogService) {
+        this.securityService = securityService;
         this.reportRep = reportRep;
         this.reportMapper = reportMapper;
         this.reportUtils = reportUtils;
@@ -58,6 +65,7 @@ public class ReportServiceImpl implements ReportService {
     @Transactional
     @Override
     public Long create(ReportDto reportDto) {
+        securityService.ensureAdmin();
         validateReportDto(reportDto);
 
         Report report = reportMapper.toEntity(reportDto);
@@ -69,7 +77,9 @@ public class ReportServiceImpl implements ReportService {
     @Transactional
     @Override
     public void update(ReportDto reportDto) {
+        securityService.ensureAdmin();
         validateReportDto(reportDto);
+
         Report report = reportMapper.toEntity(reportDto);
         Report reportBeforeChanges = reportRep
                 .findById(reportDto.getId())
@@ -82,6 +92,8 @@ public class ReportServiceImpl implements ReportService {
     @Transactional
     @Override
     public void delete(Long id) {
+        securityService.ensureAdmin();
+
         Report report = reportRep
                 .findById(id)
                 .orElseThrow(() -> new RecordNotFoundException("Отчет не найден"));

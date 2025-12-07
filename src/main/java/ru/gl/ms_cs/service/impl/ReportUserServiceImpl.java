@@ -12,6 +12,7 @@ import ru.gl.ms_cs.repository.ReportRep;
 import ru.gl.ms_cs.repository.ReportUserRep;
 import ru.gl.ms_cs.repository.UserRep;
 import ru.gl.ms_cs.service.ReportUserService;
+import ru.gl.ms_cs.service.SecurityService;
 import ru.gl.ms_cs.service.ServerLogService;
 
 import java.util.Comparator;
@@ -20,13 +21,20 @@ import java.util.List;
 @Service
 public class ReportUserServiceImpl implements ReportUserService {
 
+    private final SecurityService securityService;
     private final ReportUserRep rep;
     private final ReportRep reportRep;
     private final UserRep userRep;
     private final ServerLogService logService;
     private final ReportUserMapper mapper;
 
-    public ReportUserServiceImpl(ReportUserRep rep, ReportRep reportRep, UserRep userRep, ServerLogService logService, ReportUserMapper mapper) {
+    public ReportUserServiceImpl(SecurityService securityService,
+                                 ReportUserRep rep,
+                                 ReportRep reportRep,
+                                 UserRep userRep,
+                                 ServerLogService logService,
+                                 ReportUserMapper mapper) {
+        this.securityService = securityService;
         this.rep = rep;
         this.reportRep = reportRep;
         this.userRep = userRep;
@@ -46,6 +54,8 @@ public class ReportUserServiceImpl implements ReportUserService {
     @Transactional
     @Override
     public Long create(ReportUserDto dto) {
+        securityService.ensureAdmin();
+
         Long reportId = dto.getReportId();
         Long userId = dto.getUserId();
         Report report = reportRep.findById(reportId).orElseThrow(() -> new RecordNotFoundException("Отчет не найден"));
@@ -61,6 +71,8 @@ public class ReportUserServiceImpl implements ReportUserService {
     @Transactional
     @Override
     public void delete(ReportUserDto dto) {
+        securityService.ensureAdmin();
+
         Long reportId = dto.getReportId();
         Long userId = dto.getUserId();
         ReportUser ru = rep
