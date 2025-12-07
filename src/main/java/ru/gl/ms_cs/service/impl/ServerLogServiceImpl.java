@@ -82,7 +82,7 @@ public class ServerLogServiceImpl implements ServerLogService {
     @Transactional(readOnly = true)
     @Override
     public Page<ServerLogDto> getLogsPaged(int page, int size, ServerLogSortType sortType) {
-        securityService.ensureAdmin();
+        securityService.ensureSupport();
 
         Sort sort = switch (sortType) {
             case ID_ASC -> Sort.by("id").ascending();

@@ -50,7 +50,7 @@ public class SessionServiceImpl implements SessionService {
     @Transactional(readOnly = true)
     @Override
     public Page<SessionDto> getSessionsPaged(int page, int size, SessionSortType sortType) {
-        securityService.ensureAdmin();
+        securityService.ensureSupport();
 
         Sort sort = switch (sortType) {
             case ID_ASC -> Sort.by("id").ascending();

@@ -42,4 +42,14 @@ public class SecurityServiceImpl implements SecurityService {
             throw new ForbiddenException("Доступ запрещен");
         }
     }
+
+    @Override
+    public void ensureSupport() {
+        User user = getCurrentUser();
+        String roleName = user.getRole().getName();
+        if (!roleName.equals(RoleType.ADMIN.name()) &&
+                !roleName.equals(RoleType.SUPPORT.name())) {
+            throw new ForbiddenException("Доступ запрещен");
+        }
+    }
 }

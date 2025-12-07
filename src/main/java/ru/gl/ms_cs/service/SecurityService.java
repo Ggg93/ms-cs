@@ -7,4 +7,6 @@ public interface SecurityService {
     public User getCurrentUser();
 
     public void ensureAdmin();
+
+    public void ensureSupport();
 }
