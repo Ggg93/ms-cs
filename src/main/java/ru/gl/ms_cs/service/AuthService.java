@@ -5,7 +5,7 @@ import ru.gl.ms_cs.dto.auth.LoginResponseDto;
 
 public interface AuthService {
 
-    LoginResponseDto login(LoginRequestDto request);
+    LoginResponseDto login(LoginRequestDto request, String ip);
 
     boolean checkSession(String sessionId);
 }

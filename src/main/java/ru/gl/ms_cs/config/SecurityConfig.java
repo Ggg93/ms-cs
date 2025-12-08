@@ -24,12 +24,13 @@ public class SecurityConfig {
     };
 
     private final SessionRep sessionRep;
+    private final BruteforceDefenseFilter bruteforceFilter;
     private SessionFilter sessionFilter;
 
     @Autowired
-    public SecurityConfig(SessionRep sessionRep) {
+    public SecurityConfig(SessionRep sessionRep, BruteforceDefenseFilter bruteforceFilter) {
         this.sessionRep = sessionRep;
-
+        this.bruteforceFilter = bruteforceFilter;
     }
 
     @Bean
@@ -48,6 +49,7 @@ public class SecurityConfig {
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(sessionFilter, UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(bruteforceFilter, UsernamePasswordAuthenticationFilter.class)
                 .build();
     }
 }

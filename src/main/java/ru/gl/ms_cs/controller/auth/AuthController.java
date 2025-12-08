@@ -1,5 +1,6 @@
 package ru.gl.ms_cs.controller.auth;
 
+import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,10 +28,12 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody LoginRequestDto request) {
+    public ResponseEntity<?> login(@RequestBody LoginRequestDto request,
+                                   HttpServletRequest servletRequest) {
         try {
-            log.info("login: login={}", request.getLogin());
-            LoginResponseDto response = authService.login(request);
+            String ip = servletRequest.getRemoteAddr();
+            log.info("login: login={}, ip={}", request.getLogin(), ip);
+            LoginResponseDto response = authService.login(request, ip);
             return ResponseEntity.ok(response);
         } catch (RuntimeException e) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();

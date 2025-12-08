@@ -13,6 +13,7 @@ import ru.gl.ms_cs.enums.ConfigType;
 import ru.gl.ms_cs.repository.SessionRep;
 import ru.gl.ms_cs.repository.UserRep;
 import ru.gl.ms_cs.service.AuthService;
+import ru.gl.ms_cs.service.BruteforceDefenseService;
 import ru.gl.ms_cs.service.ConfigService;
 import ru.gl.ms_cs.service.EventService;
 import ru.gl.ms_cs.util.PasswordUtil;
@@ -30,32 +31,37 @@ public class AuthServiceImpl implements AuthService {
     private final ConfigService configService;
     private final EventService eventService;
     private final ServerLogServiceImpl serverLogService;
+    private final BruteforceDefenseService bruteforceDefenseService;
 
     @Autowired
     public AuthServiceImpl(UserRep userRep,
                            SessionRep sessionRep,
                            ConfigService configService,
                            EventService eventService,
-                           ServerLogServiceImpl serverLogService) {
+                           ServerLogServiceImpl serverLogService,
+                           BruteforceDefenseService bruteforceDefenseService) {
         this.userRep = userRep;
         this.sessionRep = sessionRep;
         this.configService = configService;
         this.eventService = eventService;
         this.serverLogService = serverLogService;
+        this.bruteforceDefenseService = bruteforceDefenseService;
     }
 
     @Transactional
     @Override
-    public LoginResponseDto login(LoginRequestDto request) {
+    public LoginResponseDto login(LoginRequestDto request, String ip) {
         Optional<User> userOpt = userRep.findByLogin(request.getLogin());
         if (userOpt.isEmpty()) {
             eventService.createAuthorizationEvent(request, false);
+            bruteforceDefenseService.registerFailedAttempt(ip);
             throw new RuntimeException("Пользователь не найден");
         }
 
         User user = userOpt.get();
         if (!PasswordUtil.matches(request.getPassword(), user.getPassword())) {
             eventService.createAuthorizationEvent(request, false);
+            bruteforceDefenseService.registerFailedAttempt(ip);
             throw new RuntimeException("Неверные логин или пароль");
         }
 
@@ -72,6 +78,7 @@ public class AuthServiceImpl implements AuthService {
         sessionRep.save(session);
         serverLogService.logCreation(session);
         eventService.createAuthorizationEvent(request, true);
+        bruteforceDefenseService.registerSuccessAttempt(ip);
 
         log.info("Пользователь {} N{} успешно авторизован", user.getLogin(), user.getId());
         return new LoginResponseDto(session.getUuid(), user.getId(), null);
