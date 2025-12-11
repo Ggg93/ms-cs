@@ -33,7 +33,7 @@ public class TestServiceImpl implements TestService {
     @Override
     public boolean testConnection(String authHeader) throws AuthenticationException {
 
-        App app = appRep.findByHostContainingOrHostContaining("localhost", "127.0.0.1")
+        App app = appRep.findByName("SELF")
                 .orElseThrow(() -> new RecordNotFoundException("Приложение не найдено"));
 
         String token = app.getApiToken();
@@ -64,7 +64,7 @@ public class TestServiceImpl implements TestService {
 
     @Override
     public boolean health(String authHeader) throws AuthenticationException {
-        App app = appRep.findByHostContainingOrHostContaining("localhost", "127.0.0.1")
+        App app = appRep.findByName("SELF")
                 .orElseThrow(() -> new RecordNotFoundException("Приложение не найдено"));
 
         String token = app.getApiToken();
