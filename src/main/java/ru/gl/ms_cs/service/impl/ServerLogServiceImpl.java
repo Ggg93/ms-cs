@@ -3,7 +3,6 @@ package ru.gl.ms_cs.service.impl;
 import org.hibernate.Hibernate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -12,10 +11,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.gl.ms_cs.dto.server_log.ServerLogDto;
 import ru.gl.ms_cs.entity.ServerLog;
+import ru.gl.ms_cs.enums.ConfigType;
 import ru.gl.ms_cs.enums.ServerLogOperationType;
 import ru.gl.ms_cs.enums.ServerLogSortType;
 import ru.gl.ms_cs.mapper.ServerLogMapper;
 import ru.gl.ms_cs.repository.ServerLogRep;
+import ru.gl.ms_cs.service.ConfigService;
 import ru.gl.ms_cs.service.SecurityService;
 import ru.gl.ms_cs.service.ServerLogService;
 
@@ -30,11 +31,17 @@ public class ServerLogServiceImpl implements ServerLogService {
     private final ServerLogRep serverLogRep;
     private final SecurityService securityService;
     private final ServerLogMapper mapper;
+    private final ConfigService configService;
 
-    public ServerLogServiceImpl(ServerLogRep serverLogRep, SecurityService securityService, ServerLogMapper mapper) {
+    public ServerLogServiceImpl(
+            ServerLogRep serverLogRep,
+            SecurityService securityService,
+            ServerLogMapper mapper,
+            ConfigService configService) {
         this.serverLogRep = serverLogRep;
         this.securityService = securityService;
         this.mapper = mapper;
+        this.configService = configService;
     }
 
     @Transactional(readOnly = true)
@@ -57,26 +64,32 @@ public class ServerLogServiceImpl implements ServerLogService {
     @Transactional
     @Override
     public void logCreation(Object entity) {
-        saveLog(entity, null, ServerLogOperationType.CREATION);
+        if (configService.getBooleanValue(ConfigType.JPA_LOGS_ENABLED.getKey())) {
+            saveLog(entity, null, ServerLogOperationType.CREATION);
+        }
     }
 
     @Transactional
     @Override
     public void logUpdate(Object oldEntity, Object newEntity) {
-        saveLog(newEntity, oldEntity, ServerLogOperationType.UPDATE);
+        if (configService.getBooleanValue(ConfigType.JPA_LOGS_ENABLED.getKey())) {
+            saveLog(newEntity, oldEntity, ServerLogOperationType.UPDATE);
+        }
     }
 
     @Transactional
     @Override
     public void logDeletion(Object entity) {
-        ServerLog log = new ServerLog();
+        if (configService.getBooleanValue(ConfigType.JPA_LOGS_ENABLED.getKey())) {
+            ServerLog log = new ServerLog();
 
-        log.setTableName(entity.getClass().getSimpleName());
-        log.setTableId(getEntityId(entity));
-        log.setType(ServerLogOperationType.DELETION);
-        log.setTimestamp(LocalDateTime.now());
+            log.setTableName(entity.getClass().getSimpleName());
+            log.setTableId(getEntityId(entity));
+            log.setType(ServerLogOperationType.DELETION);
+            log.setTimestamp(LocalDateTime.now());
 
-        serverLogRep.save(log);
+            serverLogRep.save(log);
+        }
     }
 
     @Transactional(readOnly = true)

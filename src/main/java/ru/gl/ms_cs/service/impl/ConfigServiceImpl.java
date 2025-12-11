@@ -20,18 +20,18 @@ public class ConfigServiceImpl implements ConfigService {
 
     private final ConfigRep configRep;
     private final SecurityService securityService;
-    private final ServerLogServiceImpl serverLogService;
+//    private final ServerLogServiceImpl serverLogService;
     private final ConfigMapper configMapper;
 
     @Autowired
     public ConfigServiceImpl(
             ConfigRep configRep,
             SecurityService securityService,
-            ServerLogServiceImpl serverLogService,
+//            ServerLogServiceImpl serverLogService,
             ConfigMapper configMapper) {
         this.configRep = configRep;
         this.securityService = securityService;
-        this.serverLogService = serverLogService;
+//        this.serverLogService = serverLogService;
         this.configMapper = configMapper;
     }
 
@@ -95,11 +95,11 @@ public class ConfigServiceImpl implements ConfigService {
         Config config = configRep
                 .findByKey(configDto.getKey())
                 .orElseThrow(() -> new RecordNotFoundException("Параметр не найден"));
-        Config configBeforeChanges = new Config(config);
+//        Config configBeforeChanges = new Config(config);
         config.setValue(configDto.getValue());
 
         configRep.save(config);
-        serverLogService.logUpdate(configBeforeChanges, config);
+//        serverLogService.logUpdate(configBeforeChanges, config);
     }
 
     private void validate(ConfigDto configDto) {
