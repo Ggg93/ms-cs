@@ -58,8 +58,8 @@ public class EventsReportBuilder implements ReportBuilder {
             for (Event event : events) {
                 Row row = sheet.createRow(rowNum++);
                 row.createCell(0).setCellValue(event.getId());
-                row.createCell(1).setCellValue(event.getServer().getName());
-                row.createCell(2).setCellValue(event.getApp().getName());
+                row.createCell(1).setCellValue(event.getServer() != null ? event.getServer().getName() : "-");
+                row.createCell(2).setCellValue(event.getApp() != null ? event.getApp().getName() : "-");
                 row.createCell(3).setCellValue(event.getType().getDescription());
 
                 Instant inst = event.getCreated().atZone(ZoneId.systemDefault()).toInstant();
