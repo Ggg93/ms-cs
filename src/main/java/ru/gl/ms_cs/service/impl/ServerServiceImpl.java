@@ -107,6 +107,7 @@ public class ServerServiceImpl implements ServerService {
         server.setActive(serverDto.isActive());
         server.setCustomer(customer);
         server.setIp(serverDto.getIp());
+        server.setHostname(serverDto.getHostname());
         server.setPort(serverDto.getPort());
         server.setName(serverDto.getName());
 

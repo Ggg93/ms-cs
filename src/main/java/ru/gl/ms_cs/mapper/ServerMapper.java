@@ -29,6 +29,7 @@ public class ServerMapper {
                 server.getId(),
                 customer,
                 server.getIp(),
+                server.getHostname(),
                 server.getPort(),
                 server.getName(),
                 server.isActive());
@@ -41,6 +42,7 @@ public class ServerMapper {
                 server.getId(),
                 customer,
                 server.getIp(),
+                server.getHostname(),
                 server.getPort(),
                 server.getName(),
                 server.isActive());

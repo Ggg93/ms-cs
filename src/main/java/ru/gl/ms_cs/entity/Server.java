@@ -24,6 +24,9 @@ public class Server {
     @Column(name = "ip", nullable = false)
     private String ip;
 
+    @Column(name = "hostname")
+    private String hostname;
+
     @Column(name = "port", nullable = false)
     private String port;
 
@@ -40,15 +43,17 @@ public class Server {
         this.id = s.id;
         this.customer = s.customer;
         this.ip = s.ip;
+        this.hostname = s.hostname;
         this.port = s.port;
         this.name = s.name;
         this.active = s.active;
     }
 
-    public Server(Long id, Customer customer, String ip, String port, String name, boolean active) {
+    public Server(Long id, Customer customer, String ip, String hostname, String port, String name, boolean active) {
         this.id = id;
         this.customer = customer;
         this.ip = ip;
+        this.hostname = hostname;
         this.port = port;
         this.name = name;
         this.active = active;
@@ -102,6 +107,14 @@ public class Server {
         this.active = active;
     }
 
+    public String getHostname() {
+        return hostname;
+    }
+
+    public void setHostname(String hostname) {
+        this.hostname = hostname;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) return false;
@@ -118,10 +131,11 @@ public class Server {
     public String toString() {
         return "Server{" +
                 "id=" + id +
-                ", customer=" + customer +
                 ", ip='" + ip + '\'' +
+                ", hostname='" + hostname + '\'' +
                 ", port='" + port + '\'' +
                 ", name='" + name + '\'' +
+                ", active=" + active +
                 '}';
     }
 }

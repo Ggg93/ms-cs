@@ -111,7 +111,7 @@ public class AgentApiService {
     }
 
     private String createUrl(Server agent, UrlProvider provider) {
-        return "https://" + agent.getIp() + ":" + agent.getPort() + provider.getPath();
+        return "https://" + agent.getHostname() + ":" + agent.getPort() + provider.getPath();
     }
 
 }

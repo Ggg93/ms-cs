@@ -7,14 +7,23 @@ public class ServerDto {
     private Long id;
     private CustomerDto customer;
     private String ip;
+    private String hostname;
     private String port;
     private String name;
     private boolean active;
 
-    public ServerDto(Long id, CustomerDto customer, String ip, String port, String name, boolean active) {
+    public ServerDto(
+            Long id,
+            CustomerDto customer,
+            String ip,
+            String hostname,
+            String port,
+            String name,
+            boolean active) {
         this.id = id;
         this.customer = customer;
         this.ip = ip;
+        this.hostname = hostname;
         this.port = port;
         this.name = name;
         this.active = active;
@@ -66,5 +75,13 @@ public class ServerDto {
 
     public void setActive(boolean active) {
         this.active = active;
+    }
+
+    public String getHostname() {
+        return hostname;
+    }
+
+    public void setHostname(String hostname) {
+        this.hostname = hostname;
     }
 }
