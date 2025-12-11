@@ -12,8 +12,8 @@ public interface EventRep extends JpaRepository<Event, Long> {
     @Query("""
     SELECT e
     FROM Event e
-    JOIN FETCH e.server
-    JOIN FETCH e.app
+    LEFT JOIN FETCH e.server
+    LEFT JOIN FETCH e.app
     WHERE e.created BETWEEN :dateFrom AND :dateTo
 """)
     List<Event> findAllByCreatedBetweenWithServerAndApp(LocalDateTime dateFrom, LocalDateTime dateTo);
