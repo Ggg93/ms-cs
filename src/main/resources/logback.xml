@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <configuration>
 
+    <property name="LOG_PATH" value="${LOG_PATH:-/var/log/ms-server}" />
+
     <!-- ПИСАТЬ ВСЁ В КОНСОЛЬ КАК РАНЬШЕ -->
     <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
         <encoder>
@@ -10,15 +12,13 @@
 
     <!-- ПИСАТЬ В ФАЙЛ С РОТАЦИЕЙ -->
     <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
-        <file>logs/ms-cs.log</file> <!-- путь к файлу -->
+        <file>${LOG_PATH}/ms-cs.log</file>
 
-        <!-- Ротация -->
         <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
-            <!-- сгенерированные файлы -->
-            <fileNamePattern>logs/ms-cs.%d{yyyy-MM-dd}.log.zip</fileNamePattern>
-
-            <!-- хранить логи 30 дней -->
-            <maxHistory>30</maxHistory>
+            <!-- архивы по дням -->
+            <fileNamePattern>${LOG_PATH}/ms-cs.%d{yyyy-MM-dd}.log.gz</fileNamePattern>
+            <maxHistory>30</maxHistory>   <!-- хранить 30 дней -->
+            <totalSizeCap>5GB</totalSizeCap>
         </rollingPolicy>
 
         <encoder>
