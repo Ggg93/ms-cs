@@ -39,7 +39,7 @@ import java.util.UUID;
 public class AgentServiceImpl implements AgentService {
 
     private static final Logger log = LoggerFactory.getLogger(AgentServiceImpl.class);
-    private static final Path LOGS_DIR = Paths.get("tasks", "logs");
+//    private static final Path LOGS_DIR = Paths.get("tasks", "logs");
     private final SessionRep sessionRep;
     private final ConfigService configService;
     private final ServerService serverService;
@@ -172,11 +172,12 @@ public class AgentServiceImpl implements AgentService {
             throw new BadRequestException("Логи отсутствуют");
         }
 
-        Path taskDir = LOGS_DIR.resolve(String.valueOf(taskId));
-        Files.createDirectories(taskDir);
+        String dir = configService.getStringValue(ConfigType.TASKS_STORAGE_DIRECTORY.getKey());
+        Path outputDir = Paths.get(dir).resolve(String.valueOf(taskId)).toAbsolutePath().normalize();
+        if (!Files.exists(outputDir)) Files.createDirectories(outputDir);
 
         String archiveName = "logs.tar.gz";
-        Path target = taskDir.resolve(archiveName);
+        Path target = outputDir.resolve(archiveName);
 
         log.info("Сохраняем логи задачи N{} в {}", taskId, target.toAbsolutePath());
 

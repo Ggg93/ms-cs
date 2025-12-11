@@ -4,6 +4,7 @@ public enum ConfigType {
     SESSION_LIFE_MINUTES("session.life.minutes", "60", "Продолжительность жизни сессии", false, ConfigValueType.INTEGER),
     TELEGRAM_BOT_TOKEN("telegram.bot.token", "", "Токен Telegram-бота", true, ConfigValueType.STRING),
     REPORTS_STORAGE_DIRECTORY("reports.directory", "", "Директория хранения отчетов", false, ConfigValueType.STRING),
+    TASKS_STORAGE_DIRECTORY("tasks.directory", "", "Директория хранения задач", false, ConfigValueType.STRING),
     MAIL_SMTP_HOST("mail.smtp.host", "", "SMTP-сервер", false, ConfigValueType.STRING),
     MAIL_SMTP_PORT("mail.smtp.port", "", "Порт SMTP", false, ConfigValueType.INTEGER),
     MAIL_SMTP_LOGIN("mail.smtp.login", "", "Логин SMTP", false, ConfigValueType.STRING),
