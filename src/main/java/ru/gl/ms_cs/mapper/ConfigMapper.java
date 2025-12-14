@@ -12,7 +12,7 @@ public class ConfigMapper {
         return new ConfigDto(
                 config.getId(),
                 config.getKey(),
-                config.getValue(),
+                config.isHidden() ? "" : config.getValue(),
                 config.getDescription(),
                 config.isHidden(),
                 ConfigType.getValueByKey(config.getKey()).getValueType());
