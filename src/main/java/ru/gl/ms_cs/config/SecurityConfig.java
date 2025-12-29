@@ -11,7 +11,6 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import ru.gl.ms_cs.repository.SessionRep;
 
 @Configuration
-//@EnableWebSecurity
 public class SecurityConfig {
 
     private static final String[] PUBLIC_ENDPOINTS = {
@@ -20,7 +19,8 @@ public class SecurityConfig {
             "/api/agent/checkConnection",
             "/api/agent/auth",
             "/api/test/health",
-            "/api/test/testConnection"
+            "/api/test/testConnection",
+            "/appmgmt/**"
     };
 
     private final SessionRep sessionRep;
