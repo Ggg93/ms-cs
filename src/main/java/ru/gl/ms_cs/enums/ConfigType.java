@@ -14,7 +14,8 @@ public enum ConfigType {
     CS_TEST_MODE("cs.test.mode", "false", "Работа ЦС в режиме \"Тест\"", false, ConfigValueType.BOOLEAN),
     NOTIFICATION_DELIVERY_ATTEMPTS_LIMIT("notification.limit", "10", "Лимит попыток отправок уведомлений", false, ConfigValueType.INTEGER),
     TELEGRAM_BOT_NAME("telegram.bot.name", "", "Имя Telegram-бота", false, ConfigValueType.STRING),
-    JPA_LOGS_ENABLED("app.jpa.logs", "true", "Сохранять JPA-логи", false, ConfigValueType.BOOLEAN);
+    JPA_LOGS_ENABLED("app.jpa.logs", "true", "Сохранять JPA-логи", false, ConfigValueType.BOOLEAN),
+    ACTUATOR_ENABLED("app.actuator", "false", "Разрешить доступ к актуатору", false, ConfigValueType.BOOLEAN);
 
     private final String key;
     private final String defaultValue;

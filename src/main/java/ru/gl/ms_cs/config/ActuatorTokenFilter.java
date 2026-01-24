@@ -6,15 +6,19 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.apache.hc.core5.http.HttpHeaders;
 import org.springframework.web.filter.OncePerRequestFilter;
+import ru.gl.ms_cs.enums.ConfigType;
+import ru.gl.ms_cs.service.ConfigService;
 
 import java.io.IOException;
 
 public class ActuatorTokenFilter extends OncePerRequestFilter {
 
     private final String actuatorToken;
+    private final ConfigService configService;
 
-    public ActuatorTokenFilter(String actuatorToken) {
+    public ActuatorTokenFilter(String actuatorToken, ConfigService configService) {
         this.actuatorToken = actuatorToken;
+        this.configService = configService;
     }
 
     @Override
@@ -23,9 +27,12 @@ public class ActuatorTokenFilter extends OncePerRequestFilter {
             HttpServletResponse response,
             FilterChain filterChain
     ) throws ServletException, IOException {
-        String header = request.getHeader(HttpHeaders.AUTHORIZATION);
-//        System.out.println("ActuatorTokenFilter called: " + request.getRequestURI());
+        if (!configService.getBooleanValue(ConfigType.ACTUATOR_ENABLED.getKey())) {
+            response.sendError(HttpServletResponse.SC_FORBIDDEN);
+            return;
+        }
 
+        String header = request.getHeader(HttpHeaders.AUTHORIZATION);
         if (header == null || !header.startsWith("Bearer ")) {
             response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Wrong request");
             return;

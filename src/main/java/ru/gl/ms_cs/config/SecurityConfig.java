@@ -12,6 +12,7 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import ru.gl.ms_cs.repository.SessionRep;
+import ru.gl.ms_cs.service.ConfigService;
 
 @Configuration
 public class SecurityConfig {
@@ -28,16 +29,18 @@ public class SecurityConfig {
     private final SessionRep sessionRep;
     private final BruteforceDefenseFilter bruteforceFilter;
     private final String actuatorToken;
-//    private SessionFilter sessionFilter;
+    private final ConfigService configService;
 
     @Autowired
     public SecurityConfig(
             SessionRep sessionRep,
             BruteforceDefenseFilter bruteforceFilter,
-            @Value("${actuator.token}") String actuatorToken) {
+            @Value("${actuator.token}") String actuatorToken,
+            ConfigService configService) {
         this.sessionRep = sessionRep;
         this.bruteforceFilter = bruteforceFilter;
         this.actuatorToken = actuatorToken;
+        this.configService = configService;
     }
 
 //    @Bean
@@ -72,7 +75,7 @@ public class SecurityConfig {
                 .cors(AbstractHttpConfigurer::disable)
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
-                .addFilterBefore(new ActuatorTokenFilter(actuatorToken), UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(new ActuatorTokenFilter(actuatorToken, configService), UsernamePasswordAuthenticationFilter.class)
                 .build();
     }
 
