@@ -15,7 +15,8 @@ public enum ConfigType {
     NOTIFICATION_DELIVERY_ATTEMPTS_LIMIT("notification.limit", "10", "Лимит попыток отправок уведомлений", false, ConfigValueType.INTEGER),
     TELEGRAM_BOT_NAME("telegram.bot.name", "", "Имя Telegram-бота", false, ConfigValueType.STRING),
     JPA_LOGS_ENABLED("app.jpa.logs", "true", "Сохранять JPA-логи", false, ConfigValueType.BOOLEAN),
-    ACTUATOR_ENABLED("app.actuator", "false", "Разрешить доступ к актуатору", false, ConfigValueType.BOOLEAN);
+    ACTUATOR_ENABLED("app.actuator", "false", "Разрешить доступ к актуатору", false, ConfigValueType.BOOLEAN),
+    TELEGRAM_ENABLED("telegram.bot.enabled", "false", "Использовать Telegram-бот", false, ConfigValueType.BOOLEAN);
 
     private final String key;
     private final String defaultValue;
