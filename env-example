@@ -1,0 +1,27 @@
+APPLICATION_PORT=server_port
+
+ADMIN_LOGIN=your_admin_user_login
+ADMIN_PASS=admin_pass
+
+DB_NAME=db_name
+DB_USERNAME=db_username
+DB_PASSWORD=db_user_pass
+
+SSL_KEY_STORE=path_to_p12
+SSL_KEY_STORE_PASSWORD=pass
+SSL_KEY_ALIAS=alias
+
+LOG_PATH=path_to_logs_directory
+
+# конфиги для агента
+CS_TOKEN=server_api_token
+
+# firebase configs
+FIREBASE_KEY_PATH=path_to_firebase_json
+
+# actuator configs
+ACTUATOR_TOKEN=actuator_token
+
+# spring boot admin configs
+SBA_LOGIN=sba_login
+SBA_PASSWORD=sba_pass
